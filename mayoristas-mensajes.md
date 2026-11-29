@@ -32,3 +32,16 @@ Propuesta acá 👉 www.losperrines.com.ar/mayorista
 ¡Hola [nombre]! Gracias por escribir 🙌
 Te cuento: vendemos las fundas canasto de 2 plazas y de 1 plaza. Contame más o menos cuántas te interesarían y a qué localidad te las mandamos, y te paso la propuesta con los precios y el detalle (el envío va incluido).
 Mientras, acá tenés fotos, videos y medidas: www.losperrines.com.ar
+
+## 4. Primer mensaje a un local de San Luis (WhatsApp o Instagram), sin link
+
+Idea: que acepte que le muestres la funda en persona. Sin link ni precios en el primer mensaje.
+Si el local tiene baño o spa para perros, usar ese gancho (el perro sale limpio y sube al auto).
+
+**WhatsApp:**
+¡Hola! ¿Cómo andan? Soy [tu nombre], de Los Perrines 🐾 Somos de acá de San Luis y fabricamos fundas tipo canasto para llevar al perro en el asiento de atrás del auto: impermeables, acolchadas, cubren asiento, respaldo y puertas.
+Vi que tienen el spa de autolavado y pensé que les puede andar muy bien: el perro sale bañadito y sube a un auto limpio 😄
+¿Les puedo pasar a mostrar una esta semana? Son 5 minutos, la ven y la tocan. Si les gusta, les cuento cómo trabajamos con locales (precio por cantidad y sin mínimo).
+
+**Instagram (privado):**
+¡Hola! Soy [tu nombre], de Los Perrines 🐾 Fabricamos acá en San Luis fundas canasto para llevar al perro en el auto (impermeables, cubren asiento, respaldo y puertas). Creo que les puede ir bien en el local, y más con el spa: perro limpio, auto limpio 😄 ¿Les puedo pasar a mostrar una? ¿Con quién hablo y qué día les queda cómodo?
