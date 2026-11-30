@@ -3,7 +3,7 @@
  * planificación y rentabilidad. Todo sale de un único catálogo, así los números
  * no se desparejan entre una pantalla y otra.
  */
-window.PANEL_VERSION = "30/11 · 3";
+window.PANEL_VERSION = "30/11 · 4";
 (function () {
 "use strict";
 const L = window.LP, S = L.S, esc = L.esc, money = L.money, q = L.q, nd = L.nd, nm = L.nm, $ = L.$, $$ = L.$$;
@@ -82,7 +82,10 @@ function bolsaCosto(f, verIgual) {   // verIgual: el costo para mostrar aunque n
   const cf = nm(b.confeccion), sv = (b.servicios || []).reduce((a, x) => a + nm(x.monto), 0);
   return {mat: mat, conf: cf, serv: sv, total: mat + cf + sv};
 }
-function confU(f) { return nm(f.confeccion) + (bolsaActiva(f) ? nm(f.bolsa.confeccion) : 0); } // lo que se le paga a Susana por funda
+/* Lo que se le paga por funda a quien cose la tanda. La mano de obra de la bolsa se suma solo si la cose la misma
+   persona (30/11/2026: si la cose el dueño va en 0; si la cose otra persona, va al costo pero se le paga aparte). */
+function bolsaMismo(f) { return bolsaActiva(f) && f.bolsa.quien !== "otro"; }
+function confU(f) { return nm(f.confeccion) + (bolsaMismo(f) ? nm(f.bolsa.confeccion) : 0); }
 function bolsaDefault(p) {
   const buscar = re => (activos(T().insumos).find(i => re.test(i.nombre)) || {}).id || "";
   const tela = buscar(/tracker.*lis|lis.*tracker|tracker.*com[uú]n/i) || buscar(/forro|tracker/i);
@@ -418,7 +421,10 @@ function vBolsa(f, cat) {
         + "<td class='n'>" + money(u * precioU(i)) + "</td><td><button class='x' data-a='pdBolsaDel' data-ix='" + ix + "' aria-label='Quitar'>×</button></td></tr>"; }).join("")
     + "<tr><td colspan='3'>Materiales de la bolsa</td><td class='n'><b>" + money(bc.mat) + "</b></td><td></td></tr></tbody></table></div>"
     + '<div class="acts" style="margin-top:8px"><button class="btn ghost sm" data-a="pdBolsaItemAdd">＋ Agregar insumo a la bolsa</button></div>'
-    + '<div class="g2" style="margin-top:14px"><label class="f">Confección de la bolsa (Susana, por bolsa)<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric" value="' + esc(b.confeccion) + '"></label><div></div></div>'
+    + '<label class="f" style="margin-top:14px;max-width:340px">Mano de obra de la bolsa (por bolsa)<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric" value="' + esc(b.confeccion) + '" placeholder="0"><small style="font-weight:500">Dejalo en 0 si la cosés vos. Si la cose alguien, poné cuánto le pagás por bolsa.</small></label>'
+    + '<div class="f" style="margin-bottom:12px"><span>¿Quién la cose?</span>'
+    + '<label class="check small" style="margin:6px 0 6px;align-items:flex-start"><input type="radio" style="width:auto;flex:none;margin:3px 0 0" name="boQuien" id="bo-q1" data-ch="pdBolsaQuien" value="mismo"' + (b.quien !== "otro" ? " checked" : "") + '><span>El mismo que cose la funda <span class="muted">· se suma a lo que le pagás en cada tanda</span></span></label>'
+    + '<label class="check small" style="margin:0;align-items:flex-start"><input type="radio" style="width:auto;flex:none;margin:3px 0 0" name="boQuien" id="bo-q2" data-ch="pdBolsaQuien" value="otro"' + (b.quien === "otro" ? " checked" : "") + '><span>Otra persona <span class="muted">· va al costo de la funda; el pago se lo cargás aparte, en Proveedores</span></span></label></div>'
     + (b.servicios || []).map((x, ix) => '<div class="g2" style="align-items:end"><label class="f">Agregado o servicio<input id="bs-c-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="concepto" value="' + esc(x.concepto) + '"></label><div class="acts" style="flex-wrap:nowrap;margin-bottom:12px"><input class="inp" id="bs-m-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="monto" inputmode="numeric" value="' + esc(x.monto) + '" aria-label="Costo por bolsa"><button class="x" data-a="pdBolsaServDel" data-ix="' + ix + '" aria-label="Quitar">×</button></div></div>').join("")
     + '<div class="acts" style="justify-content:space-between"><button class="btn ghost sm" data-a="pdBolsaServAdd">＋ Agregado (sublimación, etiqueta…)</button><b>Total bolsa: ' + money(bc.total) + (off ? ' <span class="pill mute">no se suma a la funda</span>' : "") + "</b></div>"
     + '<div class="acts" style="margin-top:10px"><button class="linkb small" data-a="pdBolsaQuitar">Quitar la bolsa de este producto</button></div></div>';
@@ -1164,6 +1170,7 @@ C.pdBolsaAdd = () => { draft(PD.tab).bolsa = bolsaDefault(PD.tab); sucio(); solo
 C.pdBolsaQuitar = () => { if (!confirm("¿Quitar la bolsa de este producto?")) return; draft(PD.tab).bolsa = null; sucio(); soloMain(); };
 I["pdBolsaAct:change"] = t => { draft(PD.tab).bolsa.activa = t.checked; sucio(); soloMain(); };
 I.pdBolsa = t => { draft(PD.tab).bolsa[t.dataset.k] = t.value; sucio(); soloMain(); };
+I["pdBolsaQuien:change"] = t => { draft(PD.tab).bolsa.quien = t.value; sucio(); soloMain(); };
 I["pdBolsaIns:change"] = t => { draft(PD.tab).bolsa.items[+t.dataset.ix].insumo = t.value; sucio(); soloMain(); };
 I["pdBolsaCalc:change"] = t => { const b = draft(PD.tab).bolsa, x = b.items[+t.dataset.ix]; if (t.value === "fija" && x.calc !== "fija") x.uso = L.qi(bolsaUso(b, x) || 1); x.calc = t.value; sucio(); soloMain(); };
 I.pdBolsaUso = t => { draft(PD.tab).bolsa.items[+t.dataset.ix].uso = t.value; sucio(); soloMain(); };
@@ -1178,7 +1185,7 @@ C.pdGuardar = async b => {
   const pend = [];
   PRODS.forEach(p => { const f = PD.draft[p]; if (!f) return; if (f.receta.some(r => !r.insumo)) { pend.push(null); L.toast("Hay un renglón de la receta de " + nombreP(p) + " sin insumo."); return; }
     pend.push(["tallerGuardar", {tipo: "ficha", data: {producto: p, medidas: f.medidas, receta: f.receta.map(r => ({insumo: r.insumo, auto: r.auto || "", uso: r.uso === "" || r.uso == null ? "" : nd(r.uso)})), confeccion: nm(f.confeccion), envio: nm(f.envio), otros: (f.otros || []).map(o => ({concepto: o.concepto, monto: nm(o.monto)})), notas: f.notas || "",
-      bolsa: f.bolsa ? {activa: f.bolsa.activa !== false, ancho: nd(f.bolsa.ancho), alto: nd(f.bolsa.alto), costura: nd(f.bolsa.costura), rollo: nd(f.bolsa.rollo), confeccion: nm(f.bolsa.confeccion),
+      bolsa: f.bolsa ? {activa: f.bolsa.activa !== false, ancho: nd(f.bolsa.ancho), alto: nd(f.bolsa.alto), costura: nd(f.bolsa.costura), rollo: nd(f.bolsa.rollo), confeccion: nm(f.bolsa.confeccion), quien: f.bolsa.quien === "otro" ? "otro" : "mismo",
         items: (f.bolsa.items || []).filter(x => x.insumo).map(x => ({insumo: x.insumo, calc: x.calc, uso: x.calc === "fija" ? nd(x.uso) : ""})), servicios: (f.bolsa.servicios || []).filter(x => String(x.concepto).trim()).map(x => ({concepto: x.concepto, monto: nm(x.monto)}))} : null}}]); });
   if (pend.some(x => x === null)) return;
   if (PRODS.some(p => PD.draft[p] && PD.draft[p].bolsa) && !(T().version >= 3)) { L.toast("Para guardar la bolsa primero actualizá el Codigo.gs (versión 3) en Apps Script.", 7000); return; }

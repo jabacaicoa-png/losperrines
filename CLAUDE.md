@@ -66,6 +66,7 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 
 - **Rentabilidad = ganancia ÷ costo.** Objetivo **50%** (lo bajó él en Config; antes 60%). Tarjeta: precio − comisión de Mercado Pago (20% cargado); transferencia: ~10% menos. Manda la **mezcla** guardada (% con tarjeta).
 - Costo por funda = materiales + confección + gastos compartidos + otros + envío gratis + bolsa. La publicidad **no** va en el costo (se ve en Tablero/Publicidad).
+- **Bolsa (30/11):** "Mano de obra de la bolsa" en 0 si la cose él; "¿Quién la cose?": el mismo de la funda (se suma a la confección de la tanda, `confU()`) u otra persona (solo costo; se le paga aparte en Proveedores). Las dos telas de la doble salen del corte.
 - Margen de costura, laterales, corte y unión, bolsa: ver `NOTAS-HISTORIA.md` (sección Reglas). `piezas()` igual en `admin-taller.js` y `corte.html`.
 - Compras suman stock y deuda con el proveedor; "Otro gasto" solo deuda. Proveedores y gastos estilo app del banco (adelantos = saldo a favor).
 - Tandas: en confección reservan insumos; al recibir descuentan insumos, suman fundas a la tienda y anotan la confección. Se pueden editar mientras no estén cerradas.
@@ -97,7 +98,7 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 
 **Primero, al retomar:** cómo cerró el Black Friday (25-27/11) y captura de **Publicidad** y **Tablero**; si pegó la lista de pet shops en Prospectos (el texto está en NOTAS-HISTORIA).
 
-- **Instalado:** `Codigo.gs` **24/11/2026 · 2** confirmado; **26/11/2026 · 1** (Prospectos) instalado (la hoja Prospectos ya existe, 30/11). Panel **30/11 · 3** (menú nuevo) publicado. Todo en su Gmail.
+- **Instalado:** `Codigo.gs` **24/11/2026 · 2** confirmado; **26/11/2026 · 1** (Prospectos) instalado (la hoja Prospectos ya existe, 30/11). Panel **30/11 · 4** publicado. `Codigo.gs` **30/11/2026 · 1** (bolsa: `quien` = mismo/otro) publicado: **falta que toque Actualizar**. Todo en su Gmail.
 - **Ventas (planilla, 25/11):** 1 web (1 plaza, transferencia), 1 Marketplace (doble, efectivo, $80.000) y 1 doble de regalo. **Stock 25/11: 6 dobles y 5 de 1 plaza** (+2 de muestra). Webhook de Mercado Pago (tarjeta) **sin probar con venta real**. Pedirles opinión y foto a los 2 clientes (ahora también con "Solicita opiniones" del perfil de Google).
 - **Diagnóstico:** entra gente y casi no compra. Lo que más falta: **foto/video real de la doble con un perro**, opiniones y explicar la diferencia con las hamacas de ML. En la web, ofrecido con vista previa: carrito con cuotas primero (hoy el "Total" grande es el de tarjeta) y descuento del código visible; tabla "¿Por qué no una funda común?".
 - **Publicidad:** la campaña "funda 2 cuotas." (21-27/11) gastó ~$14.400 con 0 ventas: **no repetirla**. Probar el reel "¿Tu perro viaja atrás?" (12,4 mil vistas) o el carrusel, con poco presupuesto y regla de corte (~$10.000 sin carritos). Google Ads recién cuando convierta mejor la web.
