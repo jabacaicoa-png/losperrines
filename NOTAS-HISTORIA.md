@@ -255,5 +255,5 @@ El dueño puede exportar sus datos del taller (sin datos de clientes) con el bot
 - **Precios y rentabilidad:** bloque "Probá una promo" (24/11).
 - **Promo en la web** movida a Ventas (24/11). Ojo: el navegador que usó el link de vista previa queda en modo vista previa (`lp_vista`) y ve la promo antes de tiempo; para ver como cliente, incógnito.
 - **Códigos:** probado que no se pueden juntar dos códigos (`dev/test-cupones.js`).
-- **Stock (25/11):** había sumado a mano 1 doble + 6 chicas de Susana sin pasar por tanda; se corrigió con la tanda T-261125-1 (descuenta insumos) y ajustes de stock. Pago por falladas a Susana: cargado como pago pero faltaba la deuda ("Otro gasto" sin "Ya pagué"). Adelanto a Ubaldo: cargar como pago (saldo a favor).
+- **Stock (25/11):** había sumado a mano 1 doble + 6 chicas de Susana sin pasar por tanda; se corrigió con la tanda T-261125-1 (descuenta insumos) y ajustes de stock. Pago por falladas a Susana: cargado como pago pero faltaba la deuda ("Otro gasto" sin "Ya pagué"). Adelanto a Vbaldo: cargar como pago (saldo a favor).
 - **Ideas de contenido:** videos de prueba (agua, barro, pelos), clientes filmando, sorteo con cuenta local; prompts para Meta AI (riesgo: deforma el producto, clips de 5 s sin voz, persona IA = etiqueta "Hecho con IA" y nunca como cliente falso).
