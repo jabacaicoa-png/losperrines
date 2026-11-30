@@ -92,7 +92,9 @@ function barra(k, lista, d) {
 }
 function vHoy(d) {
   const g = grupos(d), ok = nuevo(d), c = d.config;
-  let h = '<div class="ph"><div><h2>Hoy</h2><p class="sub">Todo lo que hay que hacer con los pedidos, en orden. Cada pedido pasa solo a la etapa siguiente.</p></div></div>';
+  // 30/11/2026: Inicio se juntó acá (tienda, stock, ventas del mes, números por funda arriba; taller y pendientes abajo)
+  let h = '<div class="ph"><div><h2>Hoy</h2><p class="sub">La tienda, los pedidos para hacer en orden y cómo viene el taller.</p></div></div>' + L.inicioArriba(d)
+    + '<h3 style="margin:22px 0 4px">Pedidos</h3><p class="muted small" style="margin:0 0 10px">Cada pedido pasa solo a la etapa siguiente.</p>';
   if (!ok) h += '<div class="note bad" style="margin-top:0"><b>Falta actualizar el backend.</b> Pegá el nuevo <code>Codigo.gs</code> en Apps Script y publicá una nueva versión (Implementar → Administrar implementaciones → Editar → Nueva versión). Hasta entonces esta pantalla funciona a medias: sin acciones en lote, sin “Preparar” ni avisos de atraso.</div>';
   h += '<div class="hoysteps">' + ETAPAS.map(e => { const L2 = g[e[0]], malos = L2.filter(p => p._alerta && p._alerta.nivel === "bad").length;
     return '<button class="hoystep' + (malos ? " bad" : "") + '" data-a="hoyIr" data-k="' + e[0] + '"><small>' + esc(e[1]) + '</small><b>' + L2.length + '</b>' + (malos ? '<span>' + malos + ' atrasado' + (malos > 1 ? "s" : "") + '</span>' : "") + '</button>'; }).join("") + '</div>';
@@ -100,12 +102,14 @@ function vHoy(d) {
   ETAPAS.forEach(e => g[e[0]].forEach(p => { if (p._alerta) avisos.push([p._alerta.nivel, p, e[1]]); }));
   avisos.sort((a, b) => (a[0] === "bad" ? 0 : 1) - (b[0] === "bad" ? 0 : 1));
   if (avisos.length) h += '<div class="block" style="margin-top:0"><h3>Ojo con estos</h3><ul class="todo">' + avisos.map(x => '<li class="' + x[0] + '"><span><b>' + esc(x[1].nombre + " " + x[1].apellido) + '</b> · ' + esc(x[1].id) + '<br><span class="small">' + esc(x[1]._alerta.texto) + '</span></span><span class="pill mute">' + esc(x[2]) + '</span></li>').join("") + '</ul></div>';
+  if (ETAPAS.every(e => !g[e[0]].length)) h += '<p class="muted small" style="margin:12px 0 0">No hay pedidos pendientes. 🐾</p>';
   ETAPAS.forEach((e, i) => {
     const k = e[0], lista = g[k];
     h += '<div class="block" id="hoy-' + k + '"><h3>' + (i + 1) + '. ' + esc(e[1]) + ' (' + lista.length + ')</h3>';
-    if (!lista.length) { h += '<p class="muted small" style="margin:0">' + (k === "camino" ? "No hay envíos en camino." : k === "entregado" ? "Ninguna entrega confirmada en los últimos 7 días." : "Nada pendiente acá.") + '</p></div>'; return; }
+    if (!lista.length) { h = h.slice(0, h.lastIndexOf('<div class="block" id="hoy-' + k + '">')); return; }   // 30/11: las etapas vacías no se muestran (ya están en 0 arriba)
     h += '<p class="muted small" style="margin:-4px 0 8px">' + esc(e[2]) + '</p>' + barra(k, lista, d) + lista.map(p => tarjeta(p, k, d)).join("") + '</div>';
   });
+  h += L.inicioAbajo(d);
   const hora = c.resumen_hora === undefined ? "20" : String(c.resumen_hora);
   let opts = '<option value=""' + (hora === "" ? " selected" : "") + '>No mandarlo</option>';
   for (let x = 0; x < 24; x++) opts += '<option value="' + x + '"' + (hora === String(x) ? " selected" : "") + '>' + x + ' h</option>';

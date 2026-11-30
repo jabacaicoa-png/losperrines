@@ -14,7 +14,7 @@ function nd(v){var s=String(v==null?"":v).trim(); if(/^-?\d{1,3}(\.\d{3})+(,\d+)
 function qi(v){ return String(Math.round((+v||0)*100)/100).replace(".",","); }
 function nm(v){var x=parseFloat(String(v==null?"":v).replace(/\./g,"").replace(",","."));return isFinite(x)?x:0;}
 function toast(t,ms){var e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("show");},ms||2800);}
-var S={token:sessionStorage.getItem("lp_token")||"", view:(location.hash||"#inicio").slice(1), filtro:"activos", data:null, taller:null, tallerError:"", menu:false};
+var S={token:sessionStorage.getItem("lp_token")||"", view:(location.hash||"#hoy").slice(1), filtro:"activos", data:null, taller:null, tallerError:"", menu:false};
 var LABEL={reserva:"Reservado · espera transferencia",pendiente_mp:"Esperando pago con tarjeta",pagado:"Pagado · listo para exportar",exportado:"Exportado · falta el seguimiento",despachado:"Despachado · en camino",entregado:"Entregado",vencido:"Reserva vencida",cancelado:"Cancelado"};
 
 function api(accion,data){
@@ -53,8 +53,16 @@ function cerrarDlg(){ var d=$("#dlg"); if(d.open) d.close(); }
 
 /* ---------- navegación ---------- */
 var VIEWS={}, ORDEN=[];
+/* Menú (30/11/2026, pedido del dueño: había pantallas repetidas y cosas escondidas). Acá se decide el orden y el grupo
+   de cada pantalla; las que no están en la lista existen igual (se llega con un botón) pero no aparecen en el menú:
+   envios (lo mismo que Hoy → Etiquetar y Despachar) y planificar (botón "＋ Nueva tanda" en Tandas). Inicio se juntó con Hoy. */
+var MENU=[["hoy",""],["pedidos","Ventas"],["nueva","Ventas"],["mayoristas","Ventas"],
+  ["codigos","Promos y clientes"],["promo","Promos y clientes"],["vendedores","Promos y clientes"],["recuperar","Promos y clientes"],
+  ["stock","Tienda"],["fotos","Tienda"],["config","Tienda"],
+  ["tandas","Taller"],["productos","Taller"],["insumos","Taller"],["proveedores","Taller"],
+  ["tablero","Números"],["publicidad","Números"],["rentabilidad","Números"]];
 function vista(id,grupo,titulo,fn,badge,antes){ VIEWS[id]={id:id,grupo:grupo,titulo:titulo,fn:fn,badge:badge}; var i=antes?ORDEN.indexOf(antes):-1; if(i>=0) ORDEN.splice(i,0,id); else ORDEN.push(id); }
-function ir(v){ if(!VIEWS[v]) v="inicio"; S.view=v; S.menu=false; if(location.hash!=="#"+v) history.replaceState(null,"","#"+v); render(); window.scrollTo(0,0); }
+function ir(v){ if(!VIEWS[v]) v="hoy"; S.view=v; S.menu=false; if(location.hash!=="#"+v) history.replaceState(null,"","#"+v); render(); window.scrollTo(0,0); }
 
 function render(){
   var r=$("#root");
@@ -66,9 +74,9 @@ function render(){
     return;
   }
   if(!S.data){ r.innerHTML='<div style="min-height:100vh;display:grid;place-items:center"><span class="spinner"></span></div>'; cargar(); return; }
-  if(!VIEWS[S.view]) S.view="inicio";
+  if(!VIEWS[S.view]) S.view="hoy";
   var V=VIEWS[S.view], grupos=[], gi={};
-  ORDEN.forEach(function(id){ var x=VIEWS[id]; if(!gi.hasOwnProperty(x.grupo)){ gi[x.grupo]=grupos.length; grupos.push({n:x.grupo,v:[]}); } grupos[gi[x.grupo]].v.push(x); });
+  MENU.forEach(function(m){ var x=VIEWS[m[0]]; if(!x) return; if(!gi.hasOwnProperty(m[1])){ gi[m[1]]=grupos.length; grupos.push({n:m[1],v:[]}); } grupos[gi[m[1]]].v.push(x); });
   var nav='<div class="brand">'+LOGO+'<span>Los Perrines<small>Administración</small></span></div>'
     +grupos.map(function(g){ return (g.n?'<div class="ngroup">'+esc(g.n)+'</div>':'')+g.v.map(function(x){ var b=x.badge?x.badge():null;
       return '<button class="nlink" data-go="'+x.id+'"'+(x.id===S.view?' aria-current="page"':'')+'><span>'+esc(x.titulo)+'</span>'+(b&&b.n?'<span class="pill'+(b.bad?' bad':'')+'">'+b.n+'</span>':'')+'</button>'; }).join(""); }).join("")
@@ -102,10 +110,10 @@ function stockHero(s,min){
     +(s.ingresado===0?'<div class="alert">Todavía no hay fundas en stock. Cuando recibas una tanda en Taller → Tandas, se suman solas.</div>':'')
     +'</div></div>';
 }
-function vInicio(d){
-  var c=d.config, abierta=c.tienda_abierta==="SI", v=d.ventasMes, P=d.pedidos;
-  var h='<div class="ph"><div><h2>Inicio</h2><p class="sub">Lo que pasa hoy en la tienda y en el taller.</p></div></div>'
-    +'<div class="block store" style="margin-top:0"><div><b><span class="dot" style="background:'+(abierta?'var(--ok)':'var(--bad)')+'"></span>Tienda '+(abierta?'abierta al público':'cerrada')+'</b>'
+/* Lo que era la pantalla Inicio: ahora va arriba y abajo de Hoy (30/11/2026). */
+function inicioArriba(d){
+  var c=d.config, abierta=c.tienda_abierta==="SI", v=d.ventasMes;
+  var h='<div class="block store" style="margin-top:0"><div><b><span class="dot" style="background:'+(abierta?'var(--ok)':'var(--bad)')+'"></span>Tienda '+(abierta?'abierta al público':'cerrada')+'</b>'
     +'<div class="muted small" style="margin-top:4px">'+(abierta?'Cualquiera puede comprar en la web.':'El público ve "Muy pronto". Vos la ves con el link de vista previa.')+'</div></div>'
     +'<button class="btn '+(abierta?'ghost':'main')+'" data-a="tienda" data-v="'+(abierta?'NO':'SI')+'">'+(abierta?'Cerrar tienda':'Abrir tienda')+'</button></div>'
     +(!abierta?'<div class="block"><h3>Link de vista previa</h3><div class="copy">'+esc(d.urlVista)+'</div><p class="muted small" style="margin:8px 0 0">Abrilo en tu celular para ver y probar la tienda completa. Las compras que hagas son reales.</p></div>':'');
@@ -113,16 +121,17 @@ function vInicio(d){
   h+='<div class="cards">'+disp.map(function(x){ var s=x.s, bajo=s.ingresado>0&&s.disponible<=Number(c.stock_minimo); return '<div class="kpi'+(bajo?' warn':'')+'"><small>'+esc(nombreProd(d,x.id))+' en stock</small><b>'+Math.max(0,s.disponible)+'</b><span class="k2">'+s.reservadas+' reservadas · '+s.vendidas+' vendidas</span></div>'; }).join("")
     +'<div class="kpi"><small>Vendidas este mes</small><b>'+v.unidades+'</b><span class="k2">'+money(v.total)+' cobrado</span></div>'
     +'<div class="kpi"><small>Cobrado este mes</small><b>'+money(v.total)+'</b><span class="k2">'+money(v.transferencia)+' transf. · '+money(v.tarjeta)+' tarjeta</span></div></div>';
-  var res=P.filter(function(p){return p.estado==="reserva";}).length, pag=P.filter(function(p){return p.estado==="pagado";}).length, exp=P.filter(function(p){return p.estado==="exportado";}).length;
+  if(window.TALLER&&TALLER.porFunda) h+=TALLER.porFunda();
+  return h;
+}
+function inicioAbajo(d){
+  var c=d.config, h='';
   var todo=[];
   var falta=[]; if(!c.alias&&!c.cbu) falta.push("alias o CBU"); if(!c.email_aviso) falta.push("tu email"); if(!c.whatsapp||c.whatsapp.length<8) falta.push("WhatsApp"); if(!d.tokenMP) falta.push("token de Mercado Pago"); if(!c.plantilla_andreani_id) falta.push("plantilla de Andreani");
   if(falta.length) todo.push(['bad','Falta configurar: '+falta.join(", ")+'.','config','Configurar']);
-  if(res) todo.push(['warn',res+' transferencia'+(res>1?'s':'')+' esperando pago.','hoy','Ver']);
-  if(pag) todo.push(['warn',pag+' pedido'+(pag>1?'s':'')+' pagado'+(pag>1?'s':'')+' para preparar y exportar a Andreani.','hoy','Ver']);
-  if(exp) todo.push(['info',exp+' envío'+(exp>1?'s':'')+' exportado'+(exp>1?'s':'')+' sin número de seguimiento.','hoy','Cargar']);
   if(d.avisos.length && (d.stock.doble.disponible>0||d.stock.individual.disponible>0)) todo.push(['info',d.avisos.length+' persona'+(d.avisos.length>1?'s':'')+' esperan aviso de stock.','recuperar','Ver']);
   if(window.TALLER) todo=todo.concat(TALLER.pendientes());
-  h+='<div class="block"><h3>Para hacer</h3>'+(todo.length?'<ul class="todo">'+todo.map(function(t){ return '<li class="'+t[0]+'"><span>'+esc(t[1])+'</span><button class="btn ghost sm" data-go="'+t[2]+'"'+(t[4]?' data-f="'+t[4]+'"':'')+'>'+esc(t[3])+'</button></li>'; }).join("")+'</ul>':'<p class="muted" style="margin:0">Todo al día.</p>')+'</div>';
+  if(todo.length) h+='<div class="block"><h3>Otras cosas para hacer</h3>'+(todo.length?'<ul class="todo">'+todo.map(function(t){ return '<li class="'+t[0]+'"><span>'+esc(t[1])+'</span><button class="btn ghost sm" data-go="'+t[2]+'"'+(t[4]?' data-f="'+t[4]+'"':'')+'>'+esc(t[3])+'</button></li>'; }).join("")+'</ul>':'<p class="muted" style="margin:0">Todo al día.</p>')+'</div>';
   if(window.TALLER) h+=TALLER.inicio();
   return h;
 }
@@ -219,7 +228,7 @@ function sisActualizar(t){ if(!confirm("¿Actualizar el sistema ahora? Tarda men
   }).catch(function(e){ sisBox('<div class="note warn" style="margin:0">No se pudo actualizar: '+esc(e.message)+'<br><span class="small">El sistema sigue andando con la versión anterior.</span></div>'); });
 }
 function cfgFecha(v){ v=String(v||""); var m=v.match(/^(\d{4}-\d{2}-\d{2})/); if(m) return m[1]; m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m?m[3]+"-"+m[2]+"-"+m[1]:""; }
-var cfgGrupo=function(g){ var c=(S.data&&S.data.config)||{};  return '<div class="block"><h3>'+esc(g[0])+'</h3>'+g[1].map(function(k){return '<div class="cfg-row"><label class="f" style="margin:0">'+esc(CFG_LBL[k]||k)+(/^medidas/.test(k)?'<textarea name="'+k+'" rows="5">'+esc(c[k]||"")+'</textarea><small style="font-weight:500">Un renglón por cada punto. Se muestran en “Medidas y detalles”.</small>':/^promo_(desde|hasta)$/.test(k)?'<input type="date" name="'+k+'" value="'+esc(cfgFecha(c[k]))+'">':'<input name="'+k+'" value="'+esc(c[k]||"")+'"'+(k==="promo_texto"?' maxlength="140" placeholder="Ej. 🖤 BLACK FRIDAY: 5% OFF con el código BLACK, con tarjeta o transferencia"':k==="promo_codigo"?' style="text-transform:uppercase" placeholder="Ej. BLACK"':'')+'>')+'</label></div>';}).join("")+(g[0]==="Promo en la web"?'<p class="muted small" style="margin:6px 0 0">Entre esas fechas la web muestra una franja negra arriba con tu texto (en lugar de la línea de venta por mayor) y un recuadro debajo del precio. Si ponés el código, se carga solo en el carrito. El código lo creás aparte, en Recuperar ventas → Códigos de descuento, con las mismas fechas. Cuando termina la fecha, desaparece sola. Para revisarla antes, abrí tu link de vista previa.</p>':'')+'</div>'; };
+var cfgGrupo=function(g){ var c=(S.data&&S.data.config)||{};  return '<div class="block"><h3>'+esc(g[0])+'</h3>'+g[1].map(function(k){return '<div class="cfg-row"><label class="f" style="margin:0">'+esc(CFG_LBL[k]||k)+(/^medidas/.test(k)?'<textarea name="'+k+'" rows="5">'+esc(c[k]||"")+'</textarea><small style="font-weight:500">Un renglón por cada punto. Se muestran en “Medidas y detalles”.</small>':/^promo_(desde|hasta)$/.test(k)?'<input type="date" name="'+k+'" value="'+esc(cfgFecha(c[k]))+'">':'<input name="'+k+'" value="'+esc(c[k]||"")+'"'+(k==="promo_texto"?' maxlength="140" placeholder="Ej. 🖤 BLACK FRIDAY: 5% OFF con el código BLACK, con tarjeta o transferencia"':k==="promo_codigo"?' style="text-transform:uppercase" placeholder="Ej. BLACK"':'')+'>')+'</label></div>';}).join("")+(g[0]==="Promo en la web"?'<p class="muted small" style="margin:6px 0 0">Entre esas fechas la web muestra una franja negra arriba con tu texto (en lugar de la línea de venta por mayor) y un recuadro debajo del precio. Si ponés el código, se carga solo en el carrito. El código lo creás aparte, en Promos y clientes → Códigos de descuento, con las mismas fechas. Cuando termina la fecha, desaparece sola. Para revisarla antes, abrí tu link de vista previa.</p>':'')+'</div>'; };
 function vConfig(d){
   var c=d.config;
   return '<div class="ph"><div><h2>Configuración</h2><p class="sub">Los precios también los podés probar y aplicar desde Precios y rentabilidad.</p></div></div>'
@@ -344,7 +353,17 @@ function vRecuperar(){
       +'<label class="f">Código de descuento (opcional)<select id="rcCupon"><option value="">Sin código</option>'+activos.map(function(c){return '<option value="'+esc(c.codigo)+'">'+esc(c.codigo)+' · '+descTxt(c)+(c.vence?' (hasta '+esc(c.vence)+')':'')+'</option>';}).join("")+'</select></label>'
       +'<button class="btn main big" data-a="rcEnviar">Enviar a los seleccionados ('+Object.keys(RCsel).filter(function(k){return RCsel[k];}).length+')</button>';
   }
-  h+='</div><div class="block"><h3>Códigos de descuento</h3><p class="muted small" style="margin:-4px 0 10px">Se aplican pagando por transferencia, sobre el precio de transferencia. Si tildás “También con tarjeta”, valen además con tarjeta, sobre el precio con tarjeta (los de vendedores, dejalos solo para transferencia).</p>'
+  h+='</div>';
+  h+=bloqueDifusion(RC.difusion||{});
+  return h;
+}
+
+/* Códigos de descuento: pantalla propia desde el 30/11/2026 (antes estaban al final de Recuperar ventas). */
+function vCodigos(){
+  if(!RC){ cargarRecuperar(); return '<div class="ph"><div><h2>Códigos de descuento</h2></div></div><p class="muted"><span class="spinner"></span> Cargando…</p>'; }
+  var cups=RC.cupones||[];
+  var h='<div class="ph"><div><h2>Códigos de descuento</h2><p class="sub">Los códigos que la gente escribe en el carrito: promos, SANLUIS, los de cada vendedor. Para mostrar uno en la web usá <button class="linkb" data-go="promo">Promo en la web</button>.</p></div></div>';
+  h+='<div class="block" style="margin-top:0"><h3>Tus códigos</h3><p class="muted small" style="margin:-4px 0 10px">Se aplican pagando por transferencia, sobre el precio de transferencia. Si tildás “También con tarjeta”, valen además con tarjeta, sobre el precio con tarjeta (los de vendedores, dejalos solo para transferencia).</p>'
     +(cups.length?'<div class="tw"><table><thead><tr><th>Código</th><th>Descuento</th><th>Vale</th><th>Uso</th><th>Estado</th><th></th></tr></thead><tbody>'+cups.map(function(c){ return '<tr><td><b>'+esc(c.codigo)+'</b>'+(c.email?'<br><span class="muted small">'+esc(c.email)+(+c.comision>0?' · '+money(c.comision)+' por funda':'')+'</span>':'')+'</td><td>'+descTxt(c)+'<br><span class="muted small">'+(c.tarjeta?'Transferencia y tarjeta':'Solo transferencia')+'</span></td><td>'+(c.desde?'Desde '+esc(c.desde)+'<br>':'')+(c.vence?'Hasta '+esc(c.vence):(c.desde?'':'—'))+'</td><td>'+(c.unico?'Una vez por cliente':'Ilimitado')+'</td><td>'+(c.activo?'<span class="pill ok">Activo</span>':'<span class="pill mute">Pausado</span>')+'</td><td style="white-space:nowrap"><button class="btn ghost sm" data-a="cupToggle" data-cod="'+esc(c.codigo)+'">'+(c.activo?'Pausar':'Activar')+'</button> <button class="btn danger sm" data-a="cupDel" data-cod="'+esc(c.codigo)+'">Borrar</button></td></tr>'; }).join("")+'</tbody></table></div>':'<p class="muted">Todavía no creaste códigos.</p>')
     +'<div class="g2" style="margin-top:12px"><label class="f">Código<input id="cpCod" placeholder="Ej. VOLVE10" style="text-transform:uppercase"></label><label class="f">% de descuento<input id="cpPct" type="number" min="0" max="99" placeholder="0"></label></div>'
     +'<label class="f">o descuento fijo en $ por funda (opcional)<input id="cpMonto" inputmode="numeric" placeholder="Ej. 2000 · si lo ponés, no se usa el %"></label>'
@@ -353,13 +372,10 @@ function vRecuperar(){
     +'<div class="g2"><label class="f">Empieza (opcional)<input id="cpDesde" type="date"></label><label class="f">Vence (opcional)<input id="cpVence" type="date"></label></div>'
     +'<div class="g2"><label class="check"><input type="checkbox" id="cpUnico" checked> Una vez por cliente</label><label class="check"><input type="checkbox" id="cpTarj"> También con tarjeta</label></div>'
     +'<button class="btn main" data-a="cupCrear">Crear código</button></div>';
-  h+=bloqueDifusion(RC.difusion||{});
   return h;
 }
-
 /* registro de vistas (el taller agrega las suyas) */
 function pendientesPedidos(){ var P=S.data?S.data.pedidos:[]; return P.filter(function(p){return ["reserva","pagado","exportado"].indexOf(p.estado)>=0;}).length; }
-vista("inicio","","Inicio",vInicio);
 vista("pedidos","Ventas","Pedidos",vPedidos,function(){ return {n:pendientesPedidos()}; });
 vista("envios","Ventas","Envíos",vEnvios,function(){ var P=S.data?S.data.pedidos:[]; return {n:P.filter(function(p){return (p.estado==="pagado"&&p.entrega!=="mano")||p.estado==="exportado";}).length}; });
 vista("recuperar","Ventas","Recuperar ventas",vRecuperar);
@@ -373,9 +389,10 @@ function vPromo(d){
   else est='<div class="note ok"><b>Se está viendo ahora en la web</b>'+(ha?' hasta el '+ff(ha)+' inclusive':'')+'.</div>';
   return '<div class="ph"><div><h2>Promo en la web</h2><p class="sub">Una franja arriba de la web y un recuadro bajo el precio, entre las fechas que elijas.</p></div></div>'+est
     +'<form id="cfg">'+cfgGrupo(CFG_PROMO)+'</form><button class="btn main big" data-a="guardarCfg" style="margin:14px 0 20px">Guardar promo</button>'
-    +'<p class="muted small">El código de descuento se crea aparte en <button class="linkb" data-go="recuperar">Recuperar ventas</button> → Códigos de descuento.</p>';
+    +'<p class="muted small">El código de descuento se crea aparte en <button class="linkb" data-go="codigos">Códigos de descuento</button>.</p>';
 }
 vista("promo","Ventas","Promo en la web",vPromo);
+vista("codigos","Promos y clientes","Códigos de descuento",vCodigos);
 
 /* ---------- eventos ---------- */
 var CLICK={}, INPUT={};   // el taller registra sus manejadores acá
@@ -477,7 +494,7 @@ $("#dlg").addEventListener("click",function(e){ if(e.target===this) this.close()
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&S.menu){ S.menu=false; render(); } });
 
 /* lo que usa admin-taller.js */
-return {S:S,api:api,cargar:cargar,cargarTaller:cargarTaller,accion:accion,render:render,refrescar:refrescar,dlg:dlg,cerrarDlg:cerrarDlg,toast:toast,ir:ir,vista:vista,
+return {inicioArriba:inicioArriba,inicioAbajo:inicioAbajo,S:S,api:api,cargar:cargar,cargarTaller:cargarTaller,accion:accion,render:render,refrescar:refrescar,dlg:dlg,cerrarDlg:cerrarDlg,toast:toast,ir:ir,vista:vista,
   CLICK:CLICK,INPUT:INPUT,money:money,q:q,qi:qi,esc:esc,$:$,$$:$$,nd:nd,nm:nm,
   arrancar:function(){
     vista("stock","Tienda","Stock de fundas",vStock);

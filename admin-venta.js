@@ -166,7 +166,7 @@ function vVendedores() {
   if (!D) return h + '<div class="block"><p class="muted">Cargando…</p></div>';
   if (D.error === "backend") return h + '<div class="note bad"><b>Falta actualizar el sistema.</b> Andá a Configuración → Sistema → Buscar actualización → Actualizar ahora.</div>';
   if (D.error) return h + '<div class="note bad">' + esc(D.error) + '</div>';
-  if (!D.vendedores.length) return h + '<div class="block"><p class="muted" style="margin:0">Todavía no hay vendedores. Para sumar uno, creá su código en <button class="linkb" data-go="recuperar">Recuperar ventas → Códigos de descuento</button> con su mail y su comisión por funda.</p></div>';
+  if (!D.vendedores.length) return h + '<div class="block"><p class="muted" style="margin:0">Todavía no hay vendedores. Para sumar uno, creá su código en <button class="linkb" data-go="codigos">Códigos de descuento</button> con su mail y su comisión por funda.</p></div>';
   const conDeuda = D.vendedores.filter(v => v.deuda > 0);
   h += '<div class="block" style="margin-top:0"><div class="muted small">Para pagar el ' + proxViernes() + '</div><div style="font-size:2rem;font-weight:800;line-height:1.2">' + money(D.deuda) + '</div>'
     + (conDeuda.length ? '<div class="muted small">' + conDeuda.map(v => esc(v.codigo) + ' ' + money(v.deuda)).join(" · ") + '</div>' : '<div class="muted small">No le debés nada a nadie. 👌</div>') + '</div>';

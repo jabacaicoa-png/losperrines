@@ -3,7 +3,7 @@
  * planificación y rentabilidad. Todo sale de un único catálogo, así los números
  * no se desparejan entre una pantalla y otra.
  */
-window.PANEL_VERSION = "26/11 · 1";
+window.PANEL_VERSION = "30/11 · 1";
 (function () {
 "use strict";
 const L = window.LP, S = L.S, esc = L.esc, money = L.money, q = L.q, nd = L.nd, nm = L.nm, $ = L.$, $$ = L.$$;
@@ -182,21 +182,38 @@ function cabecera(titulo, sub, acciones) {
   return '<div class="ph"><div><h2>' + esc(titulo) + "</h2>" + (sub ? '<p class="sub">' + sub + "</p>" : "") + "</div>" + (acciones ? '<div class="acts">' + acciones + "</div>" : "") + "</div>";
 }
 
+/* ================= NÚMEROS POR FUNDA (30/11/2026) =================
+   Pedido del dueño: "un vistazo rápido" de lo que deja cada funda (como el Resumen de la tanda, pero de 1 funda
+   sin simular nada). Va arriba de Hoy (con los precios de la web) y de Precios y rentabilidad (con los que estés
+   probando). Misma cuenta que rent(): costo de la ficha, comisión de Mercado Pago y la mezcla guardada. */
+function porFunda(probando) {
+  if (!T()) return "";
+  const c = cfgTienda(), prods = PRODS.filter(p => !fichaGuardada(p)._nueva && (p === "doble" || c.activo2 === "SI"));
+  if (!prods.length) return "";
+  initRS(); const obj = nd(RS.objetivo) / 100;
+  const web = p => p === "doble" ? {t: c.precio_tarjeta, x: c.precio_transferencia} : {t: c.precio2_tarjeta, x: c.precio2_transferencia};
+  return '<div class="cols2 pfgrid" style="margin-top:14px">' + prods.map(p => {
+    const r = rent(p, probando ? undefined : web(p)), ing = r.mix * r.recT + (1 - r.mix) * r.px;
+    return '<div class="block" style="margin-top:0;background:var(--olive);color:var(--on-olive);border:0"><h3 style="margin-bottom:6px">' + esc(nombreP(p)) + ' <span class="small" style="font-weight:600;opacity:.8">· por unidad</span></h3>'
+      + kv("Recibís <span class='small' style='opacity:.85'>(promedio)</span>", money(ing))
+      + kv("Costo", money(r.C))
+      + kv("<b>Ganancia</b>", "<b style='font-size:1.3rem'>" + money(r.gMix) + "</b>", true)
+      + kv("Rentabilidad", "<b>" + pct(r.rMix) + "</b>" + (r.rMix >= obj ? " ✓" : " · objetivo " + esc(RS.objetivo) + "%"))
+      + '<p class="small" style="margin:8px 0 0;opacity:.85">Transferencia: ganás <b>' + money(r.gX) + "</b> (" + pct(r.rX) + ") · Tarjeta: <b>" + money(r.gT) + "</b> (" + pct(r.rT) + ")<br>Promedio con " + esc(RS.mix) + "% de ventas con tarjeta" + (probando ? "." : ", precios de la web.") + "</p>"
+      + (probando ? "" : '<button class="btn ball sm" style="margin-top:10px" data-go="rentabilidad">Ver detalle y probar precios ›</button>') + "</div>";
+  }).join("") + "</div>";
+}
+
 /* ================= INICIO (bloque del taller) ================= */
 function inicio() {
   if (!T()) return "";
   initRS();
   const enConf = T().tandas.filter(t => t.estado === "en_confeccion"), fundas = enConf.reduce((a, t) => { const p = pendienteTanda(t); return a + PRODS.reduce((b, x) => b + (p[x] || 0), 0); }, 0);
   const bajos = bajoMinimo(), sal = saldos(), deuda = Object.keys(sal).reduce((a, k) => a + Math.max(0, sal[k].saldo), 0);
-  const prods = PRODS.filter(p => T().fichas.some(f => f.producto === p));
-  let h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap"><h3 style="margin:0">Taller y números</h3><button class="btn ghost sm" data-a="tExport">Descargar datos del taller</button></div><div class="cards">'
+  let h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap"><h3 style="margin:0">Taller</h3><button class="btn ghost sm" data-a="tExport">Descargar datos del taller</button></div><div class="cards">'
     + (pc => '<div class="kpi' + (fundas ? " warn" : "") + '"><small>En confección</small><b>' + fundas + '</b><span class="k2">' + (enConf.length ? enConf.length + " tanda" + (enConf.length > 1 ? "s" : "") + " · confección " + money(pc.conf) + " · venden " + money(pc.ingreso) : "Ninguna tanda") + "</span></div>")(enConf.reduce((a, t) => { const x = plataTanda(t); a.conf += x.conf; a.ingreso += x.ingreso; return a; }, {conf: 0, ingreso: 0}))
     + '<div class="kpi' + (bajos.length ? " bad" : " ok") + '"><small>Insumos bajo el mínimo</small><b>' + bajos.length + '</b><span class="k2">' + (bajos.length ? esc(bajos.slice(0, 2).map(i => i.nombre).join(", ")) : "Todo en orden") + "</span></div>"
     + '<div class="kpi' + (deuda ? " warn" : "") + '"><small>Debés a proveedores</small><b>' + money(deuda) + '</b><span class="k2">Compras y confección sin pagar</span></div>';
-  if (prods.length) {
-    const rs = prods.map(p => rent(p)), obj = nd(RS.objetivo) / 100, prom = rs.reduce((a, r) => a + r.rMix, 0) / rs.length;
-    h += '<div class="kpi' + (prom >= obj ? " ok" : " bad") + '"><small>Rentabilidad (promedio de las fundas)</small><b>' + pct(prom) + '</b><span class="k2">Objetivo ' + esc(RS.objetivo) + "% · " + esc(RS.mix) + "% con tarjeta</span></div>";
-  } else h += '<div class="kpi"><small>Rentabilidad</small><b>—</b><span class="k2">Cargá las recetas</span></div>';
   return h + "</div>";
 }
 function pendientes() {
@@ -217,7 +234,7 @@ function vPlanificar() {
   const fichas = PRODS.map(fichaGuardada), res = reservado(), tid = telaId(), tIns = tid && ins(tid);
   const telaDisp = tIns ? disponible(tIns, res) : 0, telaTengo = PL.tela == null ? telaDisp : nd(PL.tela), RL = telaTengo * 100;
   const cant = p => Math.max(0, Math.floor(nd(PL.q[p])));
-  let h = cabecera("Planificar tanda", "Elegí cuántas fundas hacer: te digo cuánta tela usan, qué falta comprar, cuánto ponés y cuánto ganás. La tela y las hebillas salen de las medidas de cada producto.") + bannerMigrar();
+  let h = cabecera("Planificar tanda", "Elegí cuántas fundas hacer: te digo cuánta tela usan, qué falta comprar, cuánto ponés y cuánto ganás. La tela y las hebillas salen de las medidas de cada producto.", '<button class="btn ghost" data-go="tandas">← Volver a Tandas</button>') + bannerMigrar();
   // 1. la tanda
   let usado = 0; const segs = fichas.map(f => { const cm = largoPara(cant(f.producto), corteDe(f)); usado += cm; return {f: f, cm: cm}; });
   const sobra = RL - usado, tot = Math.max(RL, usado) || 1, colores = {doble: "var(--olive)", individual: "var(--ball)"};
@@ -621,7 +638,7 @@ function provDlg(p) {
 function vRentabilidad() {
   const g = guard(); if (g) return cabecera("Precios y rentabilidad") + g;
   initRS(); const obj = nd(RS.objetivo) / 100, c = cfgTienda();
-  let h = cabecera("Precios y rentabilidad", "Probá precios sin tocar la web. La rentabilidad es ganancia sobre costo. Con tarjeta recibís el precio menos la comisión de Mercado Pago; por transferencia, el precio de transferencia. El número que importa es la mezcla de los dos.");
+  let h = cabecera("Precios y rentabilidad", "Lo que te deja cada funda. Abajo podés probar otros precios sin tocar la web: el recuadro de arriba cambia con lo que pruebes.") + '<div id="rsPf">' + porFunda(true) + "</div>";
   h += '<div class="block" style="margin-top:0"><div class="acts" style="align-items:end;gap:14px 22px">'
     + '<label class="f" style="margin:0">Comisión Mercado Pago<span class="unitw"><input class="inp xs" id="rs-c" data-in="rsP" data-k="comision" inputmode="decimal" value="' + esc(RS.comision) + '"> %</span></label>'
     + '<label class="f" style="margin:0">Rentabilidad objetivo<span class="unitw"><input class="inp xs" id="rs-o" data-in="rsP" data-k="objetivo" inputmode="decimal" value="' + esc(RS.objetivo) + '"> %</span></label>'
@@ -630,7 +647,7 @@ function vRentabilidad() {
     + '<div class="acts" style="margin-top:12px"><button class="btn ghost sm" data-a="rsGuardarParams">Guardar comisión, objetivo y mezcla</button></div></div>';
   h += '<div class="cols2" style="margin-top:14px" id="rsCards">' + PRODS.map(p => rentCard(p, obj)).join("") + "</div>";
   h += promoBloque(obj);
-  h += '<div class="block"><b>Venta mayorista:</b> ahora tiene su propia solapa, <button class="linkb" data-go="mayoristas">Números → Mayoristas</button>.</div>';
+  h += '<div class="block"><b>Venta mayorista:</b> está en <button class="linkb" data-go="mayoristas">Ventas → Mayoristas</button>.</div>';
   const cambios = PRODS.some(p => { const k = p === "doble" ? ["precio_tarjeta", "precio_transferencia"] : ["precio2_tarjeta", "precio2_transferencia"]; return String(nm(RS.precios[p].t)) !== String(nm(c[k[0]])) || String(nm(RS.precios[p].x)) !== String(nm(c[k[1]])); });
   h += '<div class="block acts" style="justify-content:space-between">' + (cambios ? "<b>Estos precios son distintos a los de la web.</b>" : '<span class="muted">Son los precios que está mostrando la web.</span>')
     + '<span class="acts"><button class="btn ghost" data-a="rsReset"' + (cambios ? "" : " disabled") + '>Volver a los de la web</button><button class="btn main" data-a="rsAplicar"' + (cambios ? "" : " disabled") + ">Aplicar precios a la web</button></span></div>";
@@ -1268,7 +1285,7 @@ C.provBorrar = b => { if (!confirm("¿Archivar o borrar este proveedor? Si tiene
 // rentabilidad
 I.rsPrecio = t => { initRS(); RS.precios[t.dataset.p][t.dataset.k] = t.value; soloMain(); };
 I.rsP = t => { RS[t.dataset.k] = t.value; soloMain(); };
-I.rsMix = t => { RS.mix = t.value; const x = $("#rsMixTxt"); if (x) x.textContent = t.value + "%"; const c = $("#rsCards"); if (c) c.innerHTML = PRODS.map(p => rentCard(p, nd(RS.objetivo) / 100)).join(""); const pb = $("#rsPromo"); if (pb) pb.outerHTML = promoBloque(nd(RS.objetivo) / 100); };
+I.rsMix = t => { RS.mix = t.value; const x = $("#rsMixTxt"); if (x) x.textContent = t.value + "%"; const pf = $("#rsPf"); if (pf) pf.innerHTML = porFunda(true); const c = $("#rsCards"); if (c) c.innerHTML = PRODS.map(p => rentCard(p, nd(RS.objetivo) / 100)).join(""); const pb = $("#rsPromo"); if (pb) pb.outerHTML = promoBloque(nd(RS.objetivo) / 100); };
 I.rsPromo = t => { RS.promo = t.value; try { localStorage.setItem("lp_promo_pct", t.value); } catch (e) {} soloMain(); };
 C.rsPromoSet = t => { RS.promo = t.dataset.v; try { localStorage.setItem("lp_promo_pct", t.dataset.v); } catch (e) {} soloMain(); };
 C.rsMixReal = () => { RS.mix = String(RS.mixReal); soloMain(); };
@@ -1397,7 +1414,7 @@ L.vista("mayoristas", "Números", "Mayoristas", vMayoristas, () => { const D = m
 // las secciones plegables recuerdan si estaban abiertas al redibujar la pantalla
 document.addEventListener("toggle", e => { if (e.target && e.target.id === "pdRolloDet") PD.rolloAbierto = e.target.open; }, true);
 window.addEventListener("beforeunload", e => { if (PD.dirty) { e.preventDefault(); e.returnValue = ""; } });
-window.TALLER = {inicio: inicio, pendientes: pendientes,
+window.TALLER = {inicio: inicio, pendientes: pendientes, porFunda: () => porFunda(false),
   costoFunda: p => (T() ? costo(fichaGuardada(p)).total : 0), gananciaFunda: p => (T() ? rent(p).gMix : 0), envioFunda: p => (T() ? costo(fichaGuardada(p)).envio || 0 : 0),   // para la pantalla Publicidad
   _test: {analizar: analizar, largoPara: largoPara, costo: costo, rent: rent, armarMigracion: armarMigracion, fichaGuardada: fichaGuardada, RS: RS}};
 })();
