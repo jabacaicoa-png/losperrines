@@ -14,7 +14,7 @@ const ETAPAS = [
   ["etiquetar", "Etiquetar", "Paquetes armados. Exportá la planilla, subila en andreani.com e imprimí las etiquetas."],
   ["despachar", "Despachar", "Ya están en Andreani. Cargá el número de seguimiento de cada uno (Enter pasa al siguiente) y guardá: a cada cliente le llega el mail con el link."],
   ["camino", "En camino", "Ya salieron (o están listos para entregar en mano). A los días que elijas abajo le preguntamos al cliente por mail si le llegó; cuando toca “Sí, llegó”, pasa solo a Entregado. Si te avisa por otro lado, marcalo vos."],
-  ["entregado", "Entregado", "Confirmados en los últimos 7 días. Al cliente le llegó un gracias con el pedido de foto de su mascota en el auto y tu Instagram."]
+  ["entregado", "📸 Pedir foto y opinión", "Recibieron su funda en los últimos 7 días. Escribiles por WhatsApp (el mensaje ya está armado): una foto real de su mascota en el auto y una opinión ayudan a vender más que cualquier aviso."]
 ];
 const SEL = {confirmar: {}, preparar: {}, camino: {}};   // pedidos tildados en cada etapa
 const TR = {};                                // números de seguimiento que vas escribiendo
@@ -96,16 +96,16 @@ function vHoy(d) {
   let h = '<div class="ph"><div><h2>Hoy</h2><p class="sub">La tienda, los pedidos para hacer en orden y cómo viene el taller.</p></div></div>' + L.inicioArriba(d)
     + '<h3 style="margin:22px 0 4px">Pedidos</h3><p class="muted small" style="margin:0 0 10px">Cada pedido pasa solo a la etapa siguiente.</p>';
   if (!ok) h += '<div class="note bad" style="margin-top:0"><b>Falta actualizar el backend.</b> Pegá el nuevo <code>Codigo.gs</code> en Apps Script y publicá una nueva versión (Implementar → Administrar implementaciones → Editar → Nueva versión). Hasta entonces esta pantalla funciona a medias: sin acciones en lote, sin “Preparar” ni avisos de atraso.</div>';
-  h += '<div class="hoysteps">' + ETAPAS.map(e => { const L2 = g[e[0]], malos = L2.filter(p => p._alerta && p._alerta.nivel === "bad").length;
+  h += '<div class="hoysteps">' + ETAPAS.filter(e => e[0] !== "entregado").map(e => { const L2 = g[e[0]], malos = L2.filter(p => p._alerta && p._alerta.nivel === "bad").length;
     return '<button class="hoystep' + (malos ? " bad" : "") + '" data-a="hoyIr" data-k="' + e[0] + '"><small>' + esc(e[1]) + '</small><b>' + L2.length + '</b>' + (malos ? '<span>' + malos + ' atrasado' + (malos > 1 ? "s" : "") + '</span>' : "") + '</button>'; }).join("") + '</div>';
   const avisos = [];
   ETAPAS.forEach(e => g[e[0]].forEach(p => { if (p._alerta) avisos.push([p._alerta.nivel, p, e[1]]); }));
   avisos.sort((a, b) => (a[0] === "bad" ? 0 : 1) - (b[0] === "bad" ? 0 : 1));
   if (avisos.length) h += '<div class="block" style="margin-top:0"><h3>Ojo con estos</h3><ul class="todo">' + avisos.map(x => '<li class="' + x[0] + '"><span><b>' + esc(x[1].nombre + " " + x[1].apellido) + '</b> · ' + esc(x[1].id) + '<br><span class="small">' + esc(x[1]._alerta.texto) + '</span></span><span class="pill mute">' + esc(x[2]) + '</span></li>').join("") + '</ul></div>';
-  if (ETAPAS.every(e => !g[e[0]].length)) h += '<p class="muted small" style="margin:12px 0 0">No hay pedidos pendientes. 🐾</p>';
+  if (ETAPAS.every(e => e[0] === "entregado" || !g[e[0]].length)) h += '<p class="muted small" style="margin:12px 0 0">No hay pedidos pendientes. 🐾</p>';
   ETAPAS.forEach((e, i) => {
     const k = e[0], lista = g[k];
-    h += '<div class="block" id="hoy-' + k + '"><h3>' + (i + 1) + '. ' + esc(e[1]) + ' (' + lista.length + ')</h3>';
+    h += '<div class="block" id="hoy-' + k + '"><h3>' + (k === "entregado" ? "" : (i + 1) + ". ") + esc(e[1]) + ' (' + lista.length + ')</h3>';
     if (!lista.length) { h = h.slice(0, h.lastIndexOf('<div class="block" id="hoy-' + k + '">')); return; }   // 30/11: las etapas vacías no se muestran (ya están en 0 arriba)
     h += '<p class="muted small" style="margin:-4px 0 8px">' + esc(e[2]) + '</p>' + barra(k, lista, d) + lista.map(p => tarjeta(p, k, d)).join("") + '</div>';
   });
