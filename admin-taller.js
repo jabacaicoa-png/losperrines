@@ -3,7 +3,7 @@
  * planificación y rentabilidad. Todo sale de un único catálogo, así los números
  * no se desparejan entre una pantalla y otra.
  */
-window.PANEL_VERSION = "30/11 · 1";
+window.PANEL_VERSION = "30/11 · 2";
 (function () {
 "use strict";
 const L = window.LP, S = L.S, esc = L.esc, money = L.money, q = L.q, nd = L.nd, nm = L.nm, $ = L.$, $$ = L.$$;
@@ -184,8 +184,8 @@ function cabecera(titulo, sub, acciones) {
 
 /* ================= NÚMEROS POR FUNDA (30/11/2026) =================
    Pedido del dueño: "un vistazo rápido" de lo que deja cada funda (como el Resumen de la tanda, pero de 1 funda
-   sin simular nada). Va arriba de Hoy (con los precios de la web) y de Precios y rentabilidad (con los que estés
-   probando). Misma cuenta que rent(): costo de la ficha, comisión de Mercado Pago y la mezcla guardada. */
+   sin simular nada). Va arriba de Precios y rentabilidad, con los precios que estés probando (30/11: el dueño
+   no lo quiso en Hoy). Misma cuenta que rent(): costo de la ficha, comisión de Mercado Pago y la mezcla guardada. */
 function porFunda(probando) {
   if (!T()) return "";
   const c = cfgTienda(), prods = PRODS.filter(p => !fichaGuardada(p)._nueva && (p === "doble" || c.activo2 === "SI"));
@@ -1414,7 +1414,7 @@ L.vista("mayoristas", "Números", "Mayoristas", vMayoristas, () => { const D = m
 // las secciones plegables recuerdan si estaban abiertas al redibujar la pantalla
 document.addEventListener("toggle", e => { if (e.target && e.target.id === "pdRolloDet") PD.rolloAbierto = e.target.open; }, true);
 window.addEventListener("beforeunload", e => { if (PD.dirty) { e.preventDefault(); e.returnValue = ""; } });
-window.TALLER = {inicio: inicio, pendientes: pendientes, porFunda: () => porFunda(false),
+window.TALLER = {inicio: inicio, pendientes: pendientes,
   costoFunda: p => (T() ? costo(fichaGuardada(p)).total : 0), gananciaFunda: p => (T() ? rent(p).gMix : 0), envioFunda: p => (T() ? costo(fichaGuardada(p)).envio || 0 : 0),   // para la pantalla Publicidad
   _test: {analizar: analizar, largoPara: largoPara, costo: costo, rent: rent, armarMigracion: armarMigracion, fichaGuardada: fichaGuardada, RS: RS}};
 })();

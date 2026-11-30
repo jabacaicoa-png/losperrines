@@ -13,7 +13,7 @@ El repositorio es **público**: no escribas acá datos sensibles (costos, márge
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La tienda (GitHub Pages, `www.losperrines.com.ar`). Tarda unos minutos en publicarse; si el dueño ve algo viejo, que recargue. |
-| `admin.html` + `admin-*.js` | Panel (menú en `MENU` de `admin-core.js`; 30/11: Hoy junta Inicio, grupo Promos y clientes con **Códigos de descuento** propia, Mayoristas en Ventas, Envíos y Planificar fuera del menú; recuadro **por funda** `porFunda()` arriba de Hoy y de Precios y rentabilidad). `admin-core.js` (núcleo, Ventas, Tienda, Recuperar ventas y Códigos de descuento; expone `window.LP`), `admin-hoy.js` (Hoy), `admin-venta.js` (Nueva venta y **Vendedores**), `admin-taller.js` (Taller, Precios y rentabilidad, **Mayoristas**; define `window.PANEL_VERSION`), `admin-publicidad.js`, `admin-tablero.js`. |
+| `admin.html` + `admin-*.js` | Panel (menú en `MENU` de `admin-core.js`; 30/11: Hoy junta Inicio, grupo Promos y clientes con **Códigos de descuento** propia, Mayoristas en Ventas, Envíos y Planificar fuera del menú; recuadro **por funda** `porFunda()` arriba de Precios y rentabilidad (en Hoy no lo quiere)). `admin-core.js` (núcleo, Ventas, Tienda, Recuperar ventas y Códigos de descuento; expone `window.LP`), `admin-hoy.js` (Hoy), `admin-venta.js` (Nueva venta y **Vendedores**), `admin-taller.js` (Taller, Precios y rentabilidad, **Mayoristas**; define `window.PANEL_VERSION`), `admin-publicidad.js`, `admin-tablero.js`. |
 | `Codigo.gs` | Backend en Google Apps Script sobre una planilla. Se instala con el botón del panel (ver abajo). |
 | `corte.html` | Plano de corte y ficha para la costurera. |
 | `ig/`, `pet/`, `fb/`, `wa/`, `mayorista/` | Links cortos con utm (Instagram bio, veterinarias, Marketplace/Facebook, WhatsApp, grupos de comerciantes → formulario mayorista). |
@@ -97,7 +97,7 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 
 **Primero, al retomar:** cómo cerró el Black Friday (25-27/11) y captura de **Publicidad** y **Tablero**; si pegó la lista de pet shops en Prospectos (el texto está en NOTAS-HISTORIA).
 
-- **Instalado:** `Codigo.gs` **24/11/2026 · 2** confirmado; **26/11/2026 · 1** (Prospectos) instalado (la hoja Prospectos ya existe, 30/11). Panel **30/11 · 1** (menú nuevo) publicado. Todo en su Gmail.
+- **Instalado:** `Codigo.gs` **24/11/2026 · 2** confirmado; **26/11/2026 · 1** (Prospectos) instalado (la hoja Prospectos ya existe, 30/11). Panel **30/11 · 2** (menú nuevo) publicado. Todo en su Gmail.
 - **Ventas (planilla, 25/11):** 1 web (1 plaza, transferencia), 1 Marketplace (doble, efectivo, $80.000) y 1 doble de regalo. **Stock 25/11: 6 dobles y 5 de 1 plaza** (+2 de muestra). Webhook de Mercado Pago (tarjeta) **sin probar con venta real**. Pedirles opinión y foto a los 2 clientes (ahora también con "Solicita opiniones" del perfil de Google).
 - **Diagnóstico:** entra gente y casi no compra. Lo que más falta: **foto/video real de la doble con un perro**, opiniones y explicar la diferencia con las hamacas de ML. En la web, ofrecido con vista previa: carrito con cuotas primero (hoy el "Total" grande es el de tarjeta) y descuento del código visible; tabla "¿Por qué no una funda común?".
 - **Publicidad:** la campaña "funda 2 cuotas." (21-27/11) gastó ~$14.400 con 0 ventas: **no repetirla**. Probar el reel "¿Tu perro viaja atrás?" (12,4 mil vistas) o el carrusel, con poco presupuesto y regla de corte (~$10.000 sin carritos). Google Ads recién cuando convierta mejor la web.

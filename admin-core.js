@@ -121,7 +121,6 @@ function inicioArriba(d){
   h+='<div class="cards">'+disp.map(function(x){ var s=x.s, bajo=s.ingresado>0&&s.disponible<=Number(c.stock_minimo); return '<div class="kpi'+(bajo?' warn':'')+'"><small>'+esc(nombreProd(d,x.id))+' en stock</small><b>'+Math.max(0,s.disponible)+'</b><span class="k2">'+s.reservadas+' reservadas · '+s.vendidas+' vendidas</span></div>'; }).join("")
     +'<div class="kpi"><small>Vendidas este mes</small><b>'+v.unidades+'</b><span class="k2">'+money(v.total)+' cobrado</span></div>'
     +'<div class="kpi"><small>Cobrado este mes</small><b>'+money(v.total)+'</b><span class="k2">'+money(v.transferencia)+' transf. · '+money(v.tarjeta)+' tarjeta</span></div></div>';
-  if(window.TALLER&&TALLER.porFunda) h+=TALLER.porFunda();
   return h;
 }
 function inicioAbajo(d){
