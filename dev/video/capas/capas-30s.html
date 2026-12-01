@@ -1,0 +1,208 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#111;overflow:hidden}
+  #st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,'Inter Display',sans-serif;color:#F2F3EC;
+      background:radial-gradient(120% 80% at 50% 38%,#3d4a2c 0%,#1d2416 55%,#0e120a 100%)}
+  canvas{position:absolute;inset:0}
+  .t{position:absolute;left:0;right:0;text-align:center;will-change:opacity,transform}
+  #titulo{top:260px;font-weight:800;font-size:84px;letter-spacing:-.02em;line-height:1.05}
+  #titulo small{display:block;font-size:40px;font-weight:600;color:#D9E15A;margin-top:18px;letter-spacing:0}
+  #card{top:250px;left:90px;right:90px;text-align:left;background:rgba(14,18,10,.72);border:2px solid rgba(217,225,90,.55);
+        border-radius:34px;padding:34px 40px;backdrop-filter:blur(6px)}
+  #card .n{display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#D9E15A;color:#111;font-weight:900;font-size:42px;vertical-align:middle;margin-right:22px}
+  #card .nom{font-weight:800;font-size:64px;vertical-align:middle;letter-spacing:-.02em}
+  #card .d{font-size:39px;font-weight:500;margin-top:18px;line-height:1.25;color:#E6E8DD}
+  #junto{top:290px;font-weight:800;font-size:70px;letter-spacing:-.02em}
+  #junto small{display:block;font-size:40px;font-weight:600;color:#D9E15A;margin-top:14px}
+  #foto{position:absolute;inset:0;opacity:0;overflow:hidden}
+  #foto img{position:absolute;left:50%;top:50%;width:1215px;height:2160px;transform:translate(-50%,-50%) scale(1)}
+  #foto .sombra{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.78) 100%)}
+  #fin1{top:400px;font-weight:800;font-size:80px;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  #fin1 small{display:block;font-size:42px;font-weight:600;color:#D9E15A;margin-top:14px}
+  #fin2{top:1190px;font-weight:700;font-size:46px;line-height:1.5;text-shadow:0 3px 18px rgba(0,0,0,.8)}
+  #logo{position:absolute;left:50%;top:250px;width:120px;height:120px;margin-left:-60px;border-radius:50%;opacity:0}
+</style></head>
+<body>
+<div id="st">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="t" id="titulo">Nuestra funda<br>tiene 4 capas<small>Y cada una cumple un rol</small></div>
+  <div class="t" id="card"><span class="n" id="cn">1</span><span class="nom" id="cnom"></span><div class="d" id="cd"></div></div>
+  <div class="t" id="junto">Más que un<br>matelasé común<small>4 capas: protege más tu asiento<br>y se adapta mejor a su forma</small></div>
+  <div id="foto"><img src="funda-v.jpg"><div class="sombra"></div></div>
+  <div class="t" id="fin1">Funda canasto<small>Los Perrines</small></div>
+  <div class="t" id="fin2">Impermeable · Acolchada<br>Cubre asiento y puertas<br>🇦🇷 Industria argentina</div>
+  <img id="logo" src="logo.png">
+</div>
+<script src="three.min.js"></script>
+<script>
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+
+// ---------- texturas hechas a mano (canvas) ----------
+function lienzo(s) { const c = document.createElement('canvas'); c.width = c.height = s; return [c, c.getContext('2d')]; }
+function ruido(ctx, s, n, a, color) { for (let i = 0; i < n; i++) { ctx.fillStyle = color(Math.random()); ctx.globalAlpha = a * Math.random(); const r = Math.random() * 2.2 + .4; ctx.fillRect(Math.random() * s, Math.random() * s, r, r); } ctx.globalAlpha = 1; }
+function tex(c, rep) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t; }
+function texLin(c, rep) { const t = tex(c, rep); t.colorSpace = THREE.NoColorSpace; return t; }
+
+// Tracker impermeable matelaseado: rombos con costura punteada (como la foto real)
+function matelaseado() {
+  const s = 512, [c, x] = lienzo(s), [b, y] = lienzo(s), p = 128;
+  x.fillStyle = '#1a1b1a'; x.fillRect(0, 0, s, s); y.fillStyle = '#000'; y.fillRect(0, 0, s, s);
+  // rombos: grilla girada 45°
+  for (let i = -s; i < 2 * s; i += p) for (let j = -s; j < 2 * s; j += p) {
+    const cx = i + (Math.floor(j / p) % 2 ? p / 2 : 0), cy = j;
+    // volumen de cada rombo
+    const g = x.createRadialGradient(cx, cy, 4, cx, cy, p * .62); g.addColorStop(0, '#3a3c38'); g.addColorStop(1, '#141514');
+    x.fillStyle = g; x.beginPath(); x.moveTo(cx, cy - p / 2); x.lineTo(cx + p / 2, cy); x.lineTo(cx, cy + p / 2); x.lineTo(cx - p / 2, cy); x.closePath(); x.fill();
+    const gb = y.createRadialGradient(cx, cy, 2, cx, cy, p * .58); gb.addColorStop(0, '#fff'); gb.addColorStop(1, '#000');
+    y.fillStyle = gb; y.beginPath(); y.moveTo(cx, cy - p / 2); y.lineTo(cx + p / 2, cy); y.lineTo(cx, cy + p / 2); y.lineTo(cx - p / 2, cy); y.closePath(); y.fill();
+  }
+  ruido(x, s, 9000, .25, r => r > .5 ? '#555' : '#000');
+  // costura punteada gris
+  x.strokeStyle = '#9a9c96'; x.lineWidth = 2.2; x.setLineDash([5, 6]);
+  for (let k = -s; k < 2 * s; k += p) { x.beginPath(); x.moveTo(k - p / 2, 0); x.lineTo(k - p / 2 + s, s); x.stroke(); x.beginPath(); x.moveTo(k + p / 2, 0); x.lineTo(k + p / 2 - s, s); x.stroke(); }
+  return [tex(c, [3, 2]), texLin(b, [3, 2])];
+}
+function guata() {
+  const s = 512, [c, x] = lienzo(s), [b, y] = lienzo(s);
+  x.fillStyle = '#eceae2'; x.fillRect(0, 0, s, s); y.fillStyle = '#777'; y.fillRect(0, 0, s, s);
+  for (let i = 0; i < 1600; i++) { const px = Math.random() * s, py = Math.random() * s, r = 6 + Math.random() * 22;
+    const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+    const h = y.createRadialGradient(px, py, 0, px, py, r); h.addColorStop(0, 'rgba(255,255,255,.35)'); h.addColorStop(1, 'rgba(255,255,255,0)'); y.fillStyle = h; y.fillRect(px - r, py - r, 2 * r, 2 * r); }
+  ruido(x, s, 6000, .2, () => '#b9b6aa');
+  return [tex(c, [2, 1.4]), texLin(b, [2, 1.4])];
+}
+function fresalina() {
+  const s = 512, [c, x] = lienzo(s);
+  x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, s, s);
+  x.strokeStyle = 'rgba(200,196,182,.55)'; x.lineWidth = 1;
+  for (let i = 0; i < 900; i++) { x.beginPath(); const a = Math.random() * s, b = Math.random() * s, ang = Math.random() * Math.PI, l = 20 + Math.random() * 60; x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(ang) * l / 2 + 8, b + Math.sin(ang) * l / 2 - 8, a + Math.cos(ang) * l, b + Math.sin(ang) * l); x.stroke(); }
+  return [tex(c, [2, 1.4])];
+}
+function forro() {
+  const s = 256, [c, x] = lienzo(s);
+  x.fillStyle = '#202122'; x.fillRect(0, 0, s, s);
+  for (let i = 0; i < s; i += 3) { x.fillStyle = i % 6 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.18)'; x.fillRect(0, i, s, 1); x.fillRect(i, 0, 1, s); }
+  return [tex(c, [6, 4])];
+}
+
+// ---------- capas ----------
+const LW = 3.3, LD = 2.5;
+const [mA, mB] = matelaseado(), [gA, gB] = guata(), [fA] = fresalina(), [oA] = forro();
+function capa(alto, mat, matLado) {
+  const g = new THREE.BoxGeometry(LW, alto, LD, 1, 1, 1);
+  const mats = [matLado, matLado, mat, matLado, matLado, matLado];
+  const m = new THREE.Mesh(g, mats); scene.add(m); return m;
+}
+function std(o) { return new THREE.MeshStandardMaterial(Object.assign({transparent: true}, o)); }
+const lados = {
+  imp: std({color: 0x161716, roughness: .55}),
+  gua: std({color: 0xe3e0d6, roughness: 1}),
+  fre: std({color: 0xeeebe2, roughness: 1}),
+  for: std({color: 0x1d1e1f, roughness: .35, metalness: .1}),
+};
+const CAPAS = [
+  {m: capa(.16, std({map: mA, bumpMap: mB, bumpScale: 6, roughness: .5, metalness: .05}), lados.imp), nom: 'Tracker impermeable', d: 'Por fuera: no pasan el agua,<br>el barro ni los pelos.', base: 0},
+  {m: capa(.62, std({map: gA, bumpMap: gB, bumpScale: 4, roughness: 1}), lados.gua), nom: 'Guata', d: 'El acolchado: tu perro<br>viaja cómodo.', base: 0},
+  {m: capa(.08, std({map: fA, roughness: 1, opacity: .96}), lados.fre), nom: 'Fresalina', d: 'Sostiene la guata en su lugar<br>para que no se corra.', base: 0},
+  {m: capa(.12, std({map: oA, roughness: .32, metalness: .1}), lados.for), nom: 'Tracker común', d: 'El forro de abajo: cuida<br>el tapizado del asiento.', base: 0},
+];
+// posiciones juntas (apiladas) y separadas
+let y = 0; const junto = [], sep = [];
+for (let i = CAPAS.length - 1; i >= 0; i--) { const h = CAPAS[i].m.geometry.parameters.height; junto[i] = y + h / 2; y += h; }
+const off = y / 2; for (let i = 0; i < CAPAS.length; i++) junto[i] -= off;
+const GAP = 1.05; for (let i = 0; i < CAPAS.length; i++) sep[i] = (1.5 - i) * GAP;
+
+scene.add(new THREE.HemisphereLight(0xfaf8ee, 0x2a3320, .9));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4, 7, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xd9e15a, 1.6); rim.position.set(-6, 2, -5); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, .6); fill.position.set(-3, -2, 6); scene.add(fill);
+
+
+// brillo del sellado: líneas de los rombos que se encienden
+function lineasSello() {
+  const s = 512, [c, x] = lienzo(s), p = 128; x.fillStyle = '#000'; x.fillRect(0, 0, s, s);
+  x.strokeStyle = '#fff'; x.lineWidth = 5; x.setLineDash([7, 5]);
+  for (let k = -s; k < 2 * s; k += p) { x.beginPath(); x.moveTo(k - p / 2, 0); x.lineTo(k - p / 2 + s, s); x.stroke(); x.beginPath(); x.moveTo(k + p / 2, 0); x.lineTo(k + p / 2 - s, s); x.stroke(); }
+  return texLin(c, [3, 2]);
+}
+const topMat = CAPAS[0].m.material[2];
+topMat.emissive = new THREE.Color(0xd9e15a); topMat.emissiveMap = lineasSello(); topMat.emissiveIntensity = 0; topMat.needsUpdate = true;
+const sideGlow = [lados.imp, lados.gua, lados.fre];
+
+// ---------- línea de tiempo (30 s) ----------
+const cl = (v) => Math.max(0, Math.min(1, v));
+const eo = (v) => 1 - Math.pow(1 - cl(v), 3);
+const eio = (v) => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const $ = (id) => document.getElementById(id);
+const DUR = 30, T_FOTO = 25;
+// carteles de arriba
+const CARDS = [
+  {a: 3.5, b: 7.4, n: '?', nom: '¿Qué es el matelasé?', d: 'Es tela acolchada unida en forma<br>de rombos: los “cuadraditos”<br>que ves en la funda.'},
+  {a: 9.0, b: 10.6, n: '1', nom: 'Tracker impermeable', d: 'Por fuera: no pasan el agua,<br>el barro ni los pelos.'},
+  {a: 10.6, b: 12.2, n: '2', nom: 'Guata', d: 'El relleno que la hace<br>acolchada.'},
+  {a: 12.2, b: 13.8, n: '3', nom: 'Fresalina', d: 'Cierra el matelasé por debajo<br>y sostiene la guata.'},
+  {a: 14.0, b: 17.4, n: '✓', nom: 'Sellado por ultrasonido y calor', d: 'Las 3 capas quedan en una sola<br>pieza: impermeable, antidesgarro<br>y acolchada.'},
+  {a: 17.6, b: 20.4, n: '4', nom: 'Tracker común', d: 'La cuarta capa: una terminación<br>de calidad que le da más cuerpo.'},
+];
+const ACTIVA = [[9.0, 10.6, 0], [10.6, 12.2, 1], [12.2, 13.8, 2], [17.6, 20.4, 3]];
+const SUBE = 0.75;   // cuánto sube el matelasé (3 capas) mientras la 4ª queda abajo
+function yCapa(i, t) {
+  const abrir = eio(seg(t, 7.5, 9));
+  let y = junto[i] + (sep[i] - junto[i]) * abrir;
+  if (i < 3) { const f = eio(seg(t, 13.8, 15.3)); y = y + ((junto[i] + SUBE) - y) * f; const u = eio(seg(t, 19, 20.5)); y = y + (junto[i] - y) * u; }
+  else { const u = eio(seg(t, 19, 20.5)); y = y + (junto[i] - y) * u; }
+  return y;
+}
+window.frame = function (t) {
+  let act = -1, k = 0; ACTIVA.forEach(a => { if (t >= a[0] && t < a[1]) { act = a[2]; k = (t - a[0]) / (a[1] - a[0]); } });
+  const sellando = t >= 13.8 && t < 17.6;
+  CAPAS.forEach((c, i) => {
+    let pf = 0; if (i === act && i < 3) pf = eo(k / .3) * (1 - eio(seg(k, .78, 1)));
+    c.m.position.set(0, yCapa(i, t), pf * .9); c.m.scale.setScalar(1 + pf * .06);
+    let op = 1; if (act >= 0) op = i === act ? 1 : .22; else if (sellando) op = i === 3 ? .25 : 1;
+    [].concat(c.m.material).forEach(m => { m.opacity = op * (m.userData.baseOp || (m.userData.baseOp = m.opacity)); });
+  });
+  // brillo: suave en "qué es el matelasé" y fuerte al sellar
+  const gMat = .55 * Math.max(0, Math.sin(Math.PI * seg(t, 4, 7.3)));
+  const gSel = seg(t, 15.0, 15.4) * (1 - seg(t, 17.0, 17.5)) * (.75 + .45 * Math.sin((t - 15) * 9));
+  topMat.emissiveIntensity = Math.max(gMat, gSel * 1.4);
+  sideGlow.forEach(m => { m.emissive = m.emissive || new THREE.Color(); m.emissive.setHex(0xd9e15a); m.emissiveIntensity = gSel * .35; });
+  // giro y cámara
+  const g = new THREE.Euler(.02 * Math.sin(t * .6), -.72 + t * .035, 0);
+  CAPAS.forEach(c => c.m.rotation.copy(g));
+  const ab = eio(seg(t, 7.5, 9)) * (1 - eio(seg(t, 19, 20.5)));
+  const zoomIn = eo(seg(t, 0, 1.6)), mat = Math.sin(Math.PI * seg(t, 3.5, 7.4));
+  const sel = eio(seg(t, 13.9, 15.0)) * (1 - eio(seg(t, 17.2, 18.2)));
+  const dist = 17 - 3 * zoomIn + 1.5 * ab - 2.2 * mat - 3.2 * sel;
+  cam.position.set(0, 5.2 + .8 * ab + 1.2 * mat + .6 * sel, dist);
+  cam.lookAt(0, .75 - .4 * ab - .2 * mat + .25 * sel, 0);
+  renderer.render(scene, cam);
+  // textos
+  const tit = eo(seg(t, .3, 1.1)) * (1 - eo(seg(t, 3.0, 3.4)));
+  $('titulo').style.opacity = tit; $('titulo').style.transform = 'translateY(' + (30 * (1 - eo(seg(t, .3, 1.1)))) + 'px)';
+  const cd = CARDS.find(x => t >= x.a && t < x.b);
+  if (cd) { const kk = (t - cd.a) / (cd.b - cd.a), dd = .35 / (cd.b - cd.a), a = eo(kk / dd) * (1 - eo(seg(kk, 1 - dd, 1)));
+    $('card').style.opacity = a; $('card').style.transform = 'translateY(' + (40 * (1 - eo(kk / dd))) + 'px)';
+    $('cn').textContent = cd.n; $('cnom').textContent = cd.nom; $('cd').innerHTML = cd.d;
+    $('cnom').style.fontSize = cd.nom.length > 22 ? '50px' : '64px';
+  } else $('card').style.opacity = 0;
+  $('junto').style.opacity = eo(seg(t, 20.7, 21.3)) * (1 - eo(seg(t, 24.6, 25.1)));
+  const fo = eio(seg(t, T_FOTO, T_FOTO + .8));
+  $('foto').style.opacity = fo;
+  $('foto').querySelector('img').style.transform = 'translate(-50%,-50%) scale(' + (1.12 - .1 * seg(t, T_FOTO, DUR)) + ')';
+  $('fin1').style.opacity = eo(seg(t, T_FOTO + .6, T_FOTO + 1.3));
+  $('fin2').style.opacity = eo(seg(t, T_FOTO + 1.2, T_FOTO + 1.9));
+  $('logo').style.opacity = eo(seg(t, T_FOTO + 1.6, T_FOTO + 2.3));
+};
+window.DUR = DUR;
+window.frame(0);
+</script>
+</body></html>

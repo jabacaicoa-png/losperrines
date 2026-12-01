@@ -12,3 +12,8 @@ Para regenerar: en una carpeta con `capas.html`, `render.js`, `three.min.js` (np
 
 Tiempos para la voz: 0–3 título · 3–4,7 tracker impermeable · 4,7–6,4 guata · 6,4–8,1 fresalina ·
 8,1–9,8 tracker común · 9,8–11,3 se juntan · 11,3–15 foto real.
+
+## Versión de 30 s (`capas-30s.html`, `render-30s.js`, cuadros en `fr2/`)
+Pedido del dueño: más contexto. 0–3,5 "Nuestra funda tiene 4 capas" · 3,5–7,5 ¿Qué es el matelasé? (rombos brillan) ·
+7,5–9 se separan · 9–13,8 capas 1 a 3 · 13,8–17,5 las 3 se juntan y se "sellan por ultrasonido y calor" (brillo) ·
+17,5–20,5 la 4ª (tracker común) sube y se une · 20,5–25 "Más que un matelasé común" · 25–30 foto real.
