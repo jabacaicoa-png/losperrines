@@ -17,3 +17,8 @@ Tiempos para la voz: 0–3 título · 3–4,7 tracker impermeable · 4,7–6,4 g
 Pedido del dueño: más contexto. 0–3,5 "Nuestra funda tiene 4 capas" · 3,5–7,5 ¿Qué es el matelasé? (rombos brillan) ·
 7,5–9 se separan · 9–13,8 capas 1 a 3 · 13,8–17,5 las 3 se juntan y se "sellan por ultrasonido y calor" (brillo) ·
 17,5–20,5 la 4ª (tracker común) sube y se une · 20,5–25 "Más que un matelasé común" · 25–30 foto real.
+
+## Versión de 33 s (`capas-33s.html`, la que se usa desde el 02/12)
+Igual a la de 30 s, con un gancho de 3 s al principio ("¿Qué hace diferente a nuestra funda?", primer plano de los rombos)
+y el cierre "Juntas crean una funda de calidad · Durable, protege tus asientos y es cómoda para tu mascota".
+Todo lo de la de 30 s corre 3 s más tarde.
