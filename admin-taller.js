@@ -3,7 +3,7 @@
  * planificación y rentabilidad. Todo sale de un único catálogo, así los números
  * no se desparejan entre una pantalla y otra.
  */
-window.PANEL_VERSION = "01/12 · 1";
+window.PANEL_VERSION = "01/12 · 2";
 (function () {
 "use strict";
 const L = window.LP, S = L.S, esc = L.esc, money = L.money, q = L.q, nd = L.nd, nm = L.nm, $ = L.$, $$ = L.$$;
@@ -79,13 +79,13 @@ function bolsaUso(b, x) { if (x.calc === "tela") return bolsaTela(b).m; if (x.ca
 function bolsaCosto(f, verIgual) {   // verIgual: el costo para mostrar aunque no se sume a la funda
   if (!f.bolsa || (!verIgual && !bolsaActiva(f))) return {mat: 0, conf: 0, serv: 0, total: 0};
   const b = f.bolsa, mat = (b.items || []).reduce((a, x) => a + bolsaUso(b, x) * precioU(ins(x.insumo)), 0);
-  const cf = nm(b.confeccion), sv = (b.servicios || []).reduce((a, x) => a + nm(x.monto), 0);
+  const cf = b.proveedor ? nm(b.confeccion) : 0, sv = (b.servicios || []).reduce((a, x) => a + nm(x.monto), 0);   // sin proveedor = "No aplica costo"
   return {mat: mat, conf: cf, serv: sv, total: mat + cf + sv};
 }
 /* Mano de obra por funda (01/12/2026, pedido del dueño: "quien haga lo que sea es un proveedor"). La bolsa tiene su
    propio proveedor. confU(f, prov): lo que se le paga a ese proveedor por funda; sin prov, toda la mano de obra
    (para planificar). Si la bolsa la cose otro proveedor, al recibir se le anota su deuda aparte (bolsasAparte). */
-function bolsaConf(f) { return bolsaActiva(f) ? nm(f.bolsa.confeccion) : 0; }
+function bolsaConf(f) { return bolsaActiva(f) && f.bolsa.proveedor ? nm(f.bolsa.confeccion) : 0; }   // sin proveedor = "No aplica costo"
 function confU(f, prov) { return nm(f.confeccion) + (prov === undefined || (f.bolsa && f.bolsa.proveedor === prov) ? bolsaConf(f) : 0); }
 function bolsasAparte(q, prov) {   // q: {producto: n} → [{proveedor, total, n}] de las bolsas que cose otro proveedor
   const out = {};
@@ -430,10 +430,9 @@ function vBolsa(f, cat) {
         + "<td class='n'>" + money(u * precioU(i)) + "</td><td><button class='x' data-a='pdBolsaDel' data-ix='" + ix + "' aria-label='Quitar'>×</button></td></tr>"; }).join("")
     + "<tr><td colspan='3'>Materiales de la bolsa</td><td class='n'><b>" + money(bc.mat) + "</b></td><td></td></tr></tbody></table></div>"
     + '<div class="acts" style="margin-top:8px"><button class="btn ghost sm" data-a="pdBolsaItemAdd">＋ Agregar insumo a la bolsa</button></div>'
-    + '<div class="g2" style="margin-top:14px;align-items:start"><label class="f">Mano de obra de la bolsa (por bolsa)<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric" value="' + esc(b.confeccion) + '" placeholder="0"></label>'
-    + '<label class="f">¿Quién la cose?<select id="bo-pv" data-ch="pdBolsaProv">' + opts(activos(T().proveedores).concat(b.proveedor && prov(b.proveedor) && prov(b.proveedor).activo === false ? [prov(b.proveedor)] : []), b.proveedor || "", "Nadie: la coso yo") + '</select></label></div>'
-    + '<p class="muted small" style="margin:-6px 0 12px">Si la cosés vos, dejá el monto en 0. Si la cose un proveedor, elegilo: si es el mismo que cose la tanda, se suma a su confección; si es otro, al recibir la tanda se le anota aparte lo que le debés. ¿No está en la lista? <button class="linkb" data-go="proveedores">Cargalo en Proveedores</button>.</p>'
-    + (nm(b.confeccion) > 0 && !b.proveedor ? '<div class="note warn" style="margin:-4px 0 12px">Pusiste ' + money(nm(b.confeccion)) + ' de mano de obra pero no elegiste quién la cose: se suma al costo, pero no le queda anotada a nadie.</div>' : "")
+    + '<div class="g2" style="margin-top:14px;align-items:start"><label class="f">Proveedor<select id="bo-pv" data-ch="pdBolsaProv">' + opts(activos(T().proveedores).concat(b.proveedor && prov(b.proveedor) && prov(b.proveedor).activo === false ? [prov(b.proveedor)] : []), b.proveedor || "", "No aplica costo") + '</select></label>'
+    + '<label class="f">Costo confección<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric"' + (b.proveedor ? ' value="' + esc(b.confeccion) + '" placeholder="0"' : ' value="" placeholder="—" disabled') + '></label></div>'
+    + '<p class="muted small" style="margin:-6px 0 12px">' + (b.proveedor ? "Si es el mismo proveedor que cose la tanda, se suma a su confección; si es otro, al recibir la tanda se le anota aparte lo que le debés." : "No suma nada al costo.") + ' ¿Falta un proveedor? <button class="linkb" data-go="proveedores">Cargalo en Proveedores</button>.</p>'
     + (b.servicios || []).map((x, ix) => '<div class="g2" style="align-items:end"><label class="f">Agregado o servicio<input id="bs-c-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="concepto" value="' + esc(x.concepto) + '"></label><div class="acts" style="flex-wrap:nowrap;margin-bottom:12px"><input class="inp" id="bs-m-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="monto" inputmode="numeric" value="' + esc(x.monto) + '" aria-label="Costo por bolsa"><button class="x" data-a="pdBolsaServDel" data-ix="' + ix + '" aria-label="Quitar">×</button></div></div>').join("")
     + '<div class="acts" style="justify-content:space-between"><button class="btn ghost sm" data-a="pdBolsaServAdd">＋ Agregado (sublimación, etiqueta…)</button><b>Total bolsa: ' + money(bc.total) + (off ? ' <span class="pill mute">no se suma a la funda</span>' : "") + "</b></div>"
     + '<div class="acts" style="margin-top:10px"><button class="linkb small" data-a="pdBolsaQuitar">Quitar la bolsa de este producto</button></div></div>';
