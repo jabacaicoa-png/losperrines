@@ -3,7 +3,7 @@
  * planificación y rentabilidad. Todo sale de un único catálogo, así los números
  * no se desparejan entre una pantalla y otra.
  */
-window.PANEL_VERSION = "30/11 · 4";
+window.PANEL_VERSION = "01/12 · 1";
 (function () {
 "use strict";
 const L = window.LP, S = L.S, esc = L.esc, money = L.money, q = L.q, nd = L.nd, nm = L.nm, $ = L.$, $$ = L.$$;
@@ -82,10 +82,18 @@ function bolsaCosto(f, verIgual) {   // verIgual: el costo para mostrar aunque n
   const cf = nm(b.confeccion), sv = (b.servicios || []).reduce((a, x) => a + nm(x.monto), 0);
   return {mat: mat, conf: cf, serv: sv, total: mat + cf + sv};
 }
-/* Lo que se le paga por funda a quien cose la tanda. La mano de obra de la bolsa se suma solo si la cose la misma
-   persona (30/11/2026: si la cose el dueño va en 0; si la cose otra persona, va al costo pero se le paga aparte). */
-function bolsaMismo(f) { return bolsaActiva(f) && f.bolsa.quien !== "otro"; }
-function confU(f) { return nm(f.confeccion) + (bolsaMismo(f) ? nm(f.bolsa.confeccion) : 0); }
+/* Mano de obra por funda (01/12/2026, pedido del dueño: "quien haga lo que sea es un proveedor"). La bolsa tiene su
+   propio proveedor. confU(f, prov): lo que se le paga a ese proveedor por funda; sin prov, toda la mano de obra
+   (para planificar). Si la bolsa la cose otro proveedor, al recibir se le anota su deuda aparte (bolsasAparte). */
+function bolsaConf(f) { return bolsaActiva(f) ? nm(f.bolsa.confeccion) : 0; }
+function confU(f, prov) { return nm(f.confeccion) + (prov === undefined || (f.bolsa && f.bolsa.proveedor === prov) ? bolsaConf(f) : 0); }
+function bolsasAparte(q, prov) {   // q: {producto: n} → [{proveedor, total, n}] de las bolsas que cose otro proveedor
+  const out = {};
+  PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(q[p]))), f = fichaGuardada(p), m = bolsaConf(f);
+    if (!n || !(m > 0) || !f.bolsa.proveedor || f.bolsa.proveedor === prov) return;
+    const o = out[f.bolsa.proveedor] = out[f.bolsa.proveedor] || {proveedor: f.bolsa.proveedor, total: 0, n: 0}; o.total += n * m; o.n += n; });
+  return Object.keys(out).map(k => out[k]);
+}
 function bolsaDefault(p) {
   const buscar = re => (activos(T().insumos).find(i => re.test(i.nombre)) || {}).id || "";
   const tela = buscar(/tracker.*lis|lis.*tracker|tracker.*com[uú]n/i) || buscar(/forro|tracker/i);
@@ -112,7 +120,7 @@ function consumos(f, n, out) {
 function plataTanda(t, cant) {   // cant: {producto: n}; si no se pasa, lo que falta entregar
   initRS(); const pend = cant || pendienteTanda(t), o = {fundas: 0, conf: 0, ingreso: 0, costo: 0, gan: 0};
   PRODS.forEach(p => { const n = pend[p] || 0; if (!n) return; const f = fichaGuardada(p), r = rent(p);
-    o.fundas += n; o.conf += n * confU(f); o.costo += n * costo(f).total; o.ingreso += n * (r.mix * r.recT + (1 - r.mix) * r.px); o.gan += n * r.gMix; });
+    o.fundas += n; o.conf += n * confU(f, t.proveedor); o.costo += n * costo(f).total; o.ingreso += n * (r.mix * r.recT + (1 - r.mix) * r.px); o.gan += n * r.gMix; });
   return o;
 }
 function pendienteTanda(t) { const o = {}; (t.items || []).forEach(it => { o[it.producto] = Math.max(0, it.cantidad - ((t.recibido || {})[it.producto] || 0)); }); return o; }
@@ -317,7 +325,7 @@ let RCB = null; // recepción en curso
 function recibirDlg() {
   const t = T().tandas.find(x => x.id === RCB.id), pend = pendienteTanda(t), cons = {};
   let confTot = 0;
-  PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); if (n) { consumos(fichaGuardada(p), n, cons); confTot += n * confU(fichaGuardada(p)); } });
+  PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); if (n) { consumos(fichaGuardada(p), n, cons); confTot += n * confU(fichaGuardada(p), RCB.prov || ""); } });
   if (RCB.conf == null) RCB.confAuto = true;
   const montoConf = RCB.confAuto ? confTot : nm(RCB.conf);
   const adel = RCB.prov ? Math.max(0, -((saldos()[RCB.prov] || {}).saldo || 0)) : 0;   // lo que ya le pagó por adelantado
@@ -330,6 +338,7 @@ function recibirDlg() {
     + "<h3 style='margin-top:12px'>Confección a pagar</h3><div class='g2'><label class='f'>Quién la hizo<select id='rcbProv' data-ch='rcbProv'>" + opts(activos(T().proveedores), RCB.prov, "Elegí…") + "</select></label>"
     + "<label class='f'>Monto<input id='rcbConf' data-in='rcbConf' inputmode='numeric' value='" + esc(RCB.confAuto ? Math.round(confTot) : RCB.conf) + "'></label></div>"
     + (RCB.confAuto ? "" : "<p class='muted small' style='margin:-6px 0 8px'>Según la ficha serían " + money(confTot) + ". <button class='linkb' data-a='rcbConfAuto'>Usar ese monto</button></p>")
+    + bolsasAparte(RCB.q, RCB.prov || "").map(x => "<div class='note info' style='margin:0 0 10px'>Bolsas: a <b>" + esc(provNombre(x.proveedor)) + "</b> se le anota aparte lo que le debés por " + x.n + " bolsa" + (x.n > 1 ? "s" : "") + ": <b>" + money(x.total) + "</b>.</div>").join("")
     + (adel > 0 ? "<div class='note info' style='margin:0 0 10px'>Ya le adelantaste <b>" + money(adel) + "</b> a " + esc(provNombre(RCB.prov)) + ": se descuenta solo de esta confección. <b>Dejá “Ya le pagué” vacío</b>" + (montoConf > adel ? " (o poné solo lo que le pagues ahora de los " + money(montoConf - adel) + " que faltan)" : "") + ".</div>" : "")
     + "<div class='g2'><label class='f'>Ya le pagué" + (adel > 0 ? " ahora" : "") + "<input id='rcbPag' data-in='rcbPag' inputmode='numeric' value='" + esc(RCB.pagado || "") + "' placeholder='" + (adel > 0 ? "vacío = ya está pago con el adelanto" : "vacío = queda como deuda") + "'></label><label class='f'>Medio de pago<select id='rcbMedio' data-ch='rcbMedio'>" + ["Transferencia", "Efectivo", "Mercado Pago"].map(m => "<option" + (RCB.medio === m ? " selected" : "") + ">" + m + "</option>").join("") + "</select></label></div>"
     + (montoConf > 0 && !(adel > 0) && nm(RCB.pagado) !== Math.round(montoConf) ? "<p class='small' style='margin:-6px 0 8px'><button class='linkb' data-a='rcbPagTodo'>Le pagué todo (" + money(montoConf) + ")</button></p>" : "")
@@ -421,10 +430,10 @@ function vBolsa(f, cat) {
         + "<td class='n'>" + money(u * precioU(i)) + "</td><td><button class='x' data-a='pdBolsaDel' data-ix='" + ix + "' aria-label='Quitar'>×</button></td></tr>"; }).join("")
     + "<tr><td colspan='3'>Materiales de la bolsa</td><td class='n'><b>" + money(bc.mat) + "</b></td><td></td></tr></tbody></table></div>"
     + '<div class="acts" style="margin-top:8px"><button class="btn ghost sm" data-a="pdBolsaItemAdd">＋ Agregar insumo a la bolsa</button></div>'
-    + '<label class="f" style="margin-top:14px;max-width:340px">Mano de obra de la bolsa (por bolsa)<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric" value="' + esc(b.confeccion) + '" placeholder="0"><small style="font-weight:500">Dejalo en 0 si la cosés vos. Si la cose alguien, poné cuánto le pagás por bolsa.</small></label>'
-    + '<div class="f" style="margin-bottom:12px"><span>¿Quién la cose?</span>'
-    + '<label class="check small" style="margin:6px 0 6px;align-items:flex-start"><input type="radio" style="width:auto;flex:none;margin:3px 0 0" name="boQuien" id="bo-q1" data-ch="pdBolsaQuien" value="mismo"' + (b.quien !== "otro" ? " checked" : "") + '><span>El mismo que cose la funda <span class="muted">· se suma a lo que le pagás en cada tanda</span></span></label>'
-    + '<label class="check small" style="margin:0;align-items:flex-start"><input type="radio" style="width:auto;flex:none;margin:3px 0 0" name="boQuien" id="bo-q2" data-ch="pdBolsaQuien" value="otro"' + (b.quien === "otro" ? " checked" : "") + '><span>Otra persona <span class="muted">· va al costo de la funda; el pago se lo cargás aparte, en Proveedores</span></span></label></div>'
+    + '<div class="g2" style="margin-top:14px;align-items:start"><label class="f">Mano de obra de la bolsa (por bolsa)<input id="bo-cf" data-in="pdBolsa" data-k="confeccion" inputmode="numeric" value="' + esc(b.confeccion) + '" placeholder="0"></label>'
+    + '<label class="f">¿Quién la cose?<select id="bo-pv" data-ch="pdBolsaProv">' + opts(activos(T().proveedores).concat(b.proveedor && prov(b.proveedor) && prov(b.proveedor).activo === false ? [prov(b.proveedor)] : []), b.proveedor || "", "Nadie: la coso yo") + '</select></label></div>'
+    + '<p class="muted small" style="margin:-6px 0 12px">Si la cosés vos, dejá el monto en 0. Si la cose un proveedor, elegilo: si es el mismo que cose la tanda, se suma a su confección; si es otro, al recibir la tanda se le anota aparte lo que le debés. ¿No está en la lista? <button class="linkb" data-go="proveedores">Cargalo en Proveedores</button>.</p>'
+    + (nm(b.confeccion) > 0 && !b.proveedor ? '<div class="note warn" style="margin:-4px 0 12px">Pusiste ' + money(nm(b.confeccion)) + ' de mano de obra pero no elegiste quién la cose: se suma al costo, pero no le queda anotada a nadie.</div>' : "")
     + (b.servicios || []).map((x, ix) => '<div class="g2" style="align-items:end"><label class="f">Agregado o servicio<input id="bs-c-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="concepto" value="' + esc(x.concepto) + '"></label><div class="acts" style="flex-wrap:nowrap;margin-bottom:12px"><input class="inp" id="bs-m-' + ix + '" data-in="pdBolsaServ" data-ix="' + ix + '" data-k="monto" inputmode="numeric" value="' + esc(x.monto) + '" aria-label="Costo por bolsa"><button class="x" data-a="pdBolsaServDel" data-ix="' + ix + '" aria-label="Quitar">×</button></div></div>').join("")
     + '<div class="acts" style="justify-content:space-between"><button class="btn ghost sm" data-a="pdBolsaServAdd">＋ Agregado (sublimación, etiqueta…)</button><b>Total bolsa: ' + money(bc.total) + (off ? ' <span class="pill mute">no se suma a la funda</span>' : "") + "</b></div>"
     + '<div class="acts" style="margin-top:10px"><button class="linkb small" data-a="pdBolsaQuitar">Quitar la bolsa de este producto</button></div></div>';
@@ -1132,21 +1141,26 @@ I["rcbProv:change"] = t => { RCB.prov = t.value; };
 I["rcbCerrar:change"] = t => { RCB.cerrar = t.checked; };
 C.rcbConfAuto = () => { RCB.confAuto = true; RCB.conf = null; recibirDlg(); };
 C.rcbOk = b => { const rec = {}, cons = {}; let conf = 0;
-  PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); if (n) { rec[p] = n; consumos(fichaGuardada(p), n, cons); conf += n * confU(fichaGuardada(p)); } });
+  PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); if (n) { rec[p] = n; consumos(fichaGuardada(p), n, cons); conf += n * confU(fichaGuardada(p), RCB.prov || ""); } });
   const monto = RCB.confAuto ? Math.round(conf) : Math.round(nm(RCB.conf));
   if (monto > 0 && !RCB.prov) { errEn("rcbErr", "Elegí quién hizo la confección."); return; }
   const pag = Math.round(nm(RCB.pagado));
   if (pag > 0 && !RCB.prov) { errEn("rcbErr", "Elegí a quién le pagaste."); return; }
   const datos = {id: RCB.id, recibido: rec, consumos: Object.keys(cons).map(k => ({insumo: k, cantidad: Math.round(cons[k] * 1000) / 1000})), confeccion: {proveedor: RCB.prov, total: monto}, cerrar: RCB.cerrar};
-  if (!(pag > 0)) { pedir("tandaRecibir", datos, "Recibidas: ya están a la venta", b).then(r => { if (r) L.cerrarDlg(); }); return; }
+  const bolsas = bolsasAparte(rec, RCB.prov || ""), tid = RCB.id;
+  // la deuda con quien cose las bolsas (si no es el mismo de la tanda) queda anotada en su ficha de proveedor
+  const anotarBolsas = () => bolsas.reduce((pr, x) => pr.then(() => L.api("compraRegistrar", {proveedor: x.proveedor, tipo: "confeccion", total: Math.round(x.total), detalle: "Confección " + x.n + " bolsa" + (x.n > 1 ? "s" : "") + " (tanda " + tid + ")", ref: tid, fecha: hoyISO()})), Promise.resolve())
+    .catch(e => L.toast("Las fundas quedaron recibidas, pero no pude anotar la confección de las bolsas: cargala en Proveedores (" + e.message + ").", 9000));
+  if (!(pag > 0)) { if (!bolsas.length) { pedir("tandaRecibir", datos, "Recibidas: ya están a la venta", b).then(r => { if (r) L.cerrarDlg(); }); return; }
+    b.disabled = true; L.api("tandaRecibir", datos).then(anotarBolsas).then(() => { L.cerrarDlg(); return L.cargar("Recibidas: ya están a la venta. La confección de las bolsas quedó anotada."); }).catch(e => { L.toast(e.message, 4500); b.disabled = false; }); return; }
   // recibe y registra el pago de una sola vez (lo pidió el dueño: menos pasos)
   b.disabled = true;
-  L.api("tandaRecibir", datos).then(() => pedir("pagoRegistrar", {proveedor: RCB.prov, monto: pag, fecha: hoyISO(), medio: RCB.medio || "Transferencia", nota: "Confección tanda " + RCB.id, compra: ""}, "Recibidas y pago registrado", b)
+  L.api("tandaRecibir", datos).then(anotarBolsas).then(() => pedir("pagoRegistrar", {proveedor: RCB.prov, monto: pag, fecha: hoyISO(), medio: RCB.medio || "Transferencia", nota: "Confección tanda " + RCB.id, compra: ""}, "Recibidas y pago registrado", b)
     .then(r => { if (r) L.cerrarDlg(); else { L.cerrarDlg(); L.toast("Las fundas quedaron recibidas, pero el pago no se guardó: cargalo en Proveedores y pagos.", 8000); } }))
     .catch(e => { L.toast(e.message, 4500); b.disabled = false; }); };
 I.rcbPag = t => { RCB.pagado = t.value; recibirDlg(); };
 I["rcbMedio:change"] = t => { RCB.medio = t.value; };
-C.rcbPagTodo = () => { const td = T().tandas.find(x => x.id === RCB.id); let conf = 0; PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); conf += n * confU(fichaGuardada(p)); }); RCB.pagado = String(RCB.confAuto ? Math.round(conf) : Math.round(nm(RCB.conf))); void td; recibirDlg(); };
+C.rcbPagTodo = () => { const td = T().tandas.find(x => x.id === RCB.id); let conf = 0; PRODS.forEach(p => { const n = Math.max(0, Math.floor(nd(RCB.q[p]))); conf += n * confU(fichaGuardada(p), RCB.prov || ""); }); RCB.pagado = String(RCB.confAuto ? Math.round(conf) : Math.round(nm(RCB.conf))); void td; recibirDlg(); };
 // productos
 C.pdTab = t => { PD.tab = t.dataset.p; soloMain(); };
 I.pdMed = t => { const f = draft(PD.tab); f.medidas = f.medidas || {}; f.medidas[t.dataset.k] = t.value; sucio(); soloMain(); };
@@ -1170,7 +1184,7 @@ C.pdBolsaAdd = () => { draft(PD.tab).bolsa = bolsaDefault(PD.tab); sucio(); solo
 C.pdBolsaQuitar = () => { if (!confirm("¿Quitar la bolsa de este producto?")) return; draft(PD.tab).bolsa = null; sucio(); soloMain(); };
 I["pdBolsaAct:change"] = t => { draft(PD.tab).bolsa.activa = t.checked; sucio(); soloMain(); };
 I.pdBolsa = t => { draft(PD.tab).bolsa[t.dataset.k] = t.value; sucio(); soloMain(); };
-I["pdBolsaQuien:change"] = t => { draft(PD.tab).bolsa.quien = t.value; sucio(); soloMain(); };
+I["pdBolsaProv:change"] = t => { draft(PD.tab).bolsa.proveedor = t.value; sucio(); soloMain(); };
 I["pdBolsaIns:change"] = t => { draft(PD.tab).bolsa.items[+t.dataset.ix].insumo = t.value; sucio(); soloMain(); };
 I["pdBolsaCalc:change"] = t => { const b = draft(PD.tab).bolsa, x = b.items[+t.dataset.ix]; if (t.value === "fija" && x.calc !== "fija") x.uso = L.qi(bolsaUso(b, x) || 1); x.calc = t.value; sucio(); soloMain(); };
 I.pdBolsaUso = t => { draft(PD.tab).bolsa.items[+t.dataset.ix].uso = t.value; sucio(); soloMain(); };
@@ -1185,7 +1199,7 @@ C.pdGuardar = async b => {
   const pend = [];
   PRODS.forEach(p => { const f = PD.draft[p]; if (!f) return; if (f.receta.some(r => !r.insumo)) { pend.push(null); L.toast("Hay un renglón de la receta de " + nombreP(p) + " sin insumo."); return; }
     pend.push(["tallerGuardar", {tipo: "ficha", data: {producto: p, medidas: f.medidas, receta: f.receta.map(r => ({insumo: r.insumo, auto: r.auto || "", uso: r.uso === "" || r.uso == null ? "" : nd(r.uso)})), confeccion: nm(f.confeccion), envio: nm(f.envio), otros: (f.otros || []).map(o => ({concepto: o.concepto, monto: nm(o.monto)})), notas: f.notas || "",
-      bolsa: f.bolsa ? {activa: f.bolsa.activa !== false, ancho: nd(f.bolsa.ancho), alto: nd(f.bolsa.alto), costura: nd(f.bolsa.costura), rollo: nd(f.bolsa.rollo), confeccion: nm(f.bolsa.confeccion), quien: f.bolsa.quien === "otro" ? "otro" : "mismo",
+      bolsa: f.bolsa ? {activa: f.bolsa.activa !== false, ancho: nd(f.bolsa.ancho), alto: nd(f.bolsa.alto), costura: nd(f.bolsa.costura), rollo: nd(f.bolsa.rollo), confeccion: nm(f.bolsa.confeccion), proveedor: f.bolsa.proveedor || "",
         items: (f.bolsa.items || []).filter(x => x.insumo).map(x => ({insumo: x.insumo, calc: x.calc, uso: x.calc === "fija" ? nd(x.uso) : ""})), servicios: (f.bolsa.servicios || []).filter(x => String(x.concepto).trim()).map(x => ({concepto: x.concepto, monto: nm(x.monto)}))} : null}}]); });
   if (pend.some(x => x === null)) return;
   if (PRODS.some(p => PD.draft[p] && PD.draft[p].bolsa) && !(T().version >= 3)) { L.toast("Para guardar la bolsa primero actualizá el Codigo.gs (versión 3) en Apps Script.", 7000); return; }

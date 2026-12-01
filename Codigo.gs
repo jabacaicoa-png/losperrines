@@ -97,7 +97,7 @@ var CONFIG_DEF = [
   ['ga_property_id','','Número de la propiedad de Google Analytics (solo números, no el G-...), para el Tablero.'],
   ['meta_test_code','','Código de "Probar eventos" de Meta (ej. TEST12345). Solo mientras probás; después dejalo vacío.']
 ];
-var SISTEMA_VERSION = '30/11/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
+var SISTEMA_VERSION = '01/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
 var REPO_GH = 'jabacaicoa-png/losperrines';   // de acá se baja la versión nueva (repositorio público, rama main)
 var VENDIDO = ['pagado','exportado','despachado','entregado'];
 var RESERVA = ['reserva','pendiente_mp'];
@@ -2306,7 +2306,7 @@ function sanBolsa(b) {
       return {insumo: limpiar(x.insumo, 40), calc: calcs.indexOf(x.calc) >= 0 ? x.calc : 'fija', uso: x.uso === '' || x.uso == null ? null : r3(x.uso)};
     }).filter(function (x) { return x.insumo; }),
     confeccion: Math.max(0, num(b.confeccion)),
-    quien: b.quien === 'otro' ? 'otro' : 'mismo',   // 30/11/2026: quién cose la bolsa (el de la funda o otra persona / el dueño)
+    proveedor: limpiar(b.proveedor, 40),   // 01/12/2026: el proveedor que cose la bolsa (vacío = la cose el dueño, sin costo)
     servicios: (Array.isArray(b.servicios) ? b.servicios : []).slice(0, 10).map(function (x) { return {concepto: limpiar(x.concepto, 60), monto: Math.max(0, num(x.monto))}; }).filter(function (x) { return x.concepto; })
   };
 }
