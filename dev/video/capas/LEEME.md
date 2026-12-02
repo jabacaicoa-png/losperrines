@@ -22,3 +22,8 @@ Pedido del dueño: más contexto. 0–3,5 "Nuestra funda tiene 4 capas" · 3,5�
 Igual a la de 30 s, con un gancho de 3 s al principio ("¿Qué hace diferente a nuestra funda?", primer plano de los rombos)
 y el cierre "Juntas crean una funda de calidad · Durable, protege tus asientos y es cómoda para tu mascota".
 Todo lo de la de 30 s corre 3 s más tarde.
+
+## Versión de 42 s (`capas-42s.html`, la vigente desde el 02/12)
+Textos más grandes (carteles 58-74 px), todo lo posterior al gancho 1,3 veces más lento (`LENTO`), y la foto del
+shih tzu en la funda (`perro-v.jpg`, armada desde `img/mail-perro.jpg` con fondo desenfocado) detrás del cartel
+"Juntas crean una funda de calidad", antes de la foto final de la doble.
