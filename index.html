@@ -905,7 +905,7 @@ h3{font-weight:600}
     <details><summary>¿Entra en mi auto?</summary><p>Funciona en autos y camionetas con asiento trasero corrido. Si tenés dudas, escribinos por WhatsApp con el modelo de tu auto.</p></details>
     <details><summary>¿Lo puedo lavar?</summary><p>Sí. A mano o en lavarropas con programa delicado y agua fría. Dejalo secar a la sombra.</p></details>
     <details id="garantia"><summary>¿Tiene garantía?</summary><p>Sí, tiene <b>garantía de fábrica</b>: cubre fallas de confección y de materiales con el uso normal de tu mascota. No cubre daños por mal uso o maltrato, como cortes, quemaduras, mordidas, tirones forzados, o lavado con lavandina o secado con calor. Para usarla, escribinos por WhatsApp con tu número de pedido y fotos del problema: lo reparamos o te enviamos una nueva.</p></details>
-    <details><summary>¿Y si no me convence?</summary><p>Tenés 10 días corridos desde que lo recibís para arrepentirte de la compra, con el botón de arrepentimiento de abajo.</p></details>
+    <details id="devoluciones"><summary>¿Puedo devolverla?</summary><p>Sí. Tenés 10 días corridos desde que la recibís para devolverla, sin dar explicaciones. El retiro no tiene costo para vos y te devolvemos el total pagado. Tiene que estar sin uso y con su bolsa. Escribinos por WhatsApp o usá el botón de arrepentimiento.</p></details>
   </div>
 </section>
 </main>
@@ -1031,7 +1031,7 @@ window.addEventListener("resize",topOcultar); window.addEventListener("load",top
 function show(id){ $("#loading").hidden=true; $("#pronto").hidden=id!=="pronto"; $("#tienda").hidden=id!=="tienda"; }
 
 /* ---------- arranque ---------- */
-var qs=new URLSearchParams(location.search);
+var qs=new URLSearchParams(location.search), FUNDA_URL=qs.get("funda")||"";   /* link propio de cada funda (Merchant Center, 02/12/2026) */
 if(qs.get("vista")){ store("lp_vista",qs.get("vista")); }
 VISTA=store("lp_vista")||"";
 trkInit();   /* el píxel arranca enseguida, sin esperar a que responda la planilla */
@@ -1042,6 +1042,7 @@ api("config").then(function(c){
   if(c.promo&&c.promo.texto){ var am=$(".anuncio-my"); if(am){ am.className="anuncio-my promo"; am.href="#producto"; am.textContent=c.promo.texto; } if(c.promo.codigo&&!CUPON_URL){ CUPON_URL=c.promo.codigo; PROMO_AUTO=c.promo.codigo; } }
   show("tienda"); topOcultar(); $("#previewBar").hidden=!c.vista||c.publica===true;
   if(location.hash==="#mayorista") setTimeout(function(){ var m=$("#mayorista"); if(m) m.scrollIntoView(); },350);   // link corto /mayorista (grupos de comerciantes): va directo al formulario
+  if(FUNDA_URL&&PR(FUNDA_URL)) PSEL=FUNDA_URL;
   pintarPrecios(); pintarStock(); fotos(); datosGoogle(); trk("view",{items:PRODS().map(function(p){return {id:p.id,q:1};})});
   if(c.whatsapp && c.whatsapp.length>6){ $$(".wa").forEach(function(a){a.href="https://wa.me/"+c.whatsapp;}); } else { $$(".wa").forEach(function(a){a.hidden=true;}); }
   var fm=$("#fMay"); if(fm) fm.addEventListener("submit",function(e){ e.preventDefault(); var g=function(n){return (fm.elements[n].value||"").trim();}, er=$("#myErr"), bt=$("#myBtn");
@@ -1147,7 +1148,7 @@ function pintarProducto(){
     +'<p class="p-cat">Funda para auto · 🇦🇷 Industria argentina</p>'
     +'<h1 class="p-tit">'+esc(p.nombre||"Funda canasto")+'</h1>'
     /* precio: las cuotas primero y después la transferencia (pedido del dueño, 18/11/2026: no mostrar el total con tarjeta grande) */
-    +'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'
+    +'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b> <span>(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'
     +(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b> por transferencia<span class="off">'+d+'% OFF</span></p>':'')
     +(C.promo&&C.promo.texto?'<p class="p-promo">'+esc(C.promo.texto)+(C.promo.codigo?' <span style="opacity:.8;font-weight:500">· Se aplica solo al comprar.</span>':'')+'</p>':'')
     +(ps.length>1?'<p class="p-lbl">Tamaño: <b>'+esc(sub||p.nombre)+'</b></p><div class="p-op" role="group" aria-label="Tamaño">'+ps.map(function(x){ return '<button type="button" data-psel="'+x.id+'"'+(x.id===p.id?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(x.id==="individual"?"1 plaza":"2 plazas")+(x.disponible<=0?' <small>· sin stock</small>':'')+'</button>'; }).join("")+'</div>':'')
@@ -1198,12 +1199,16 @@ function principalDe(dest){ var l=MED(dest); return l.filter(function(m){return 
 function datosGoogle(){
   try{
     var med=(C.media||[]).filter(function(m){return m.tipo==="img";}), base="https://www.losperrines.com.ar/";
-    var prods=PRODS().map(function(p){
+    /* Merchant Center (02/12/2026, decisión del dueño): precio con tarjeta (el que puede pagar cualquiera) y un link por funda;
+       en ?funda=X se informa solo esa funda y el canonical apunta a ese link */
+    var sel=FUNDA_URL&&PR(FUNDA_URL)?FUNDA_URL:"";
+    if(sel){ var cn=document.querySelector('link[rel="canonical"]'); if(cn) cn.href=base+"?funda="+sel; }
+    var prods=PRODS().filter(function(p){return !sel||p.id===sel;}).map(function(p){
       var fs=med.filter(function(m){return m.destino===p.id;}).concat(med.filter(function(m){return m.destino==="portada";})).slice(0,4).map(function(m){return urlImg(m.drive||m.drive_id,1200);});
       return {"@context":"https://schema.org","@type":"Product","name":p.nombre+" · Funda para perro para auto","brand":{"@type":"Brand","name":"Los Perrines"},
         "description":(p.sub||"Funda canasto para el asiento trasero del auto")+". Acolchada e impermeable, cubre asiento, respaldo y puertas.",
         "image":fs.length?fs:[base+"logo.png"],"sku":"LP-"+p.id,
-        "offers":{"@type":"Offer","url":base,"priceCurrency":"ARS","price":String(p.precio_transferencia||p.precio_tarjeta),
+        "offers":{"@type":"Offer","url":base+"?funda="+p.id,"priceCurrency":"ARS","price":String(p.precio_tarjeta||p.precio_transferencia),
           "availability":p.disponible>0?"https://schema.org/InStock":"https://schema.org/OutOfStock","itemCondition":"https://schema.org/NewCondition",
           "shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"ARS"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"AR"}}}};
     });
@@ -1551,6 +1556,8 @@ document.addEventListener("input",function(e){ if(e.target.name==="cp") buscarCP
 })();
 </script>
 <script>/* el link "Garantía de fábrica" de cada producto abre esa pregunta frecuente */
-document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href="#garantia"]'); if(a){ var d=document.getElementById("garantia"); if(d) d.open=true; } });</script>
+document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href="#garantia"],a[href="#devoluciones"]'); if(a){ var d=document.getElementById(a.getAttribute("href").slice(1)); if(d) d.open=true; } });
+/* link directo a garantía o devoluciones (el de devoluciones va en Merchant Center): la abre y baja hasta ahí */
+(function(){ var h=location.hash.slice(1); if(h!=="garantia"&&h!=="devoluciones") return; var d=document.getElementById(h); if(!d) return; d.open=true; setTimeout(function(){ d.scrollIntoView(); },600); })();</script>
 </body>
 </html>
