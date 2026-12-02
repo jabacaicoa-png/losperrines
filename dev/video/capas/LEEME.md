@@ -27,3 +27,7 @@ Todo lo de la de 30 s corre 3 s más tarde.
 Textos más grandes (carteles 58-74 px), todo lo posterior al gancho 1,3 veces más lento (`LENTO`), y la foto del
 shih tzu en la funda (`perro-v.jpg`, armada desde `img/mail-perro.jpg` con fondo desenfocado) detrás del cartel
 "Juntas crean una funda de calidad", antes de la foto final de la doble.
+
+## Imágenes del carrusel de la web (`fotos-tela.html`, `fotos-tela.js`, 02/12)
+3 cuadradas 1080×1080 (el carrusel `.pg` es 1:1): `?img=1` las 3 capas del matelasé con flechas, `?img=2` matelasé + forro,
+`?img=3` tela armada con el resumen (impermeable, acolchada, antidesgarro, con cuerpo). El dueño las sube desde el panel.
