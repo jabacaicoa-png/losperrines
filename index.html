@@ -901,6 +901,7 @@ h3{font-weight:600}
 <section class="band faq">
   <div class="wrap">
     <h2>Preguntas frecuentes</h2>
+    <details id="quienes"><summary>¿Quiénes somos?</summary><p>Somos Los Perrines, un emprendimiento argentino de La Punta, San Luis, que diseña y fabrica fundas para llevar a tu perro en el auto. Cada funda se corta y se cose en nuestro taller, con materiales elegidos para que dure. Vendemos por esta web con envío a todo el país, y te atendemos por WhatsApp y mail.</p></details>
     <details><summary>¿Cuánto tarda en llegar?</summary><p>Una vez confirmado tu pago, lo despachamos por <b>Andreani</b> y te mandamos por mail el número de seguimiento, para que veas en todo momento dónde está tu pedido. El tiempo de entrega depende de tu localidad, y el envío es gratis a toda Argentina, a tu casa o a una sucursal Andreani.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Con tarjeta, en 1 pago o hasta <span data-p="ncuotas">3</span> cuotas sin interés, a través de Mercado Pago. O por transferencia, con <span data-p="desc">10</span>% de descuento. Los precios de cada modelo están en “Nuestros productos”.</p></details>
     <details><summary>¿Entra en mi auto?</summary><p>Funciona en autos y camionetas con asiento trasero corrido. Si tenés dudas, escribinos por WhatsApp con el modelo de tu auto.</p></details>
@@ -1562,6 +1563,6 @@ document.addEventListener("input",function(e){ if(e.target.name==="cp") buscarCP
 <script>/* el link "Garantía de fábrica" de cada producto abre esa pregunta frecuente */
 document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href="#garantia"],a[href="#devoluciones"]'); if(a){ var d=document.getElementById(a.getAttribute("href").slice(1)); if(d) d.open=true; } });
 /* link directo a garantía o devoluciones (el de devoluciones va en Merchant Center): la abre y baja hasta ahí */
-(function(){ var h=location.hash.slice(1); if(h!=="garantia"&&h!=="devoluciones") return; var d=document.getElementById(h); if(!d) return; d.open=true; setTimeout(function(){ d.scrollIntoView(); },600); })();</script>
+(function(){ var h=location.hash.slice(1); if(h!=="garantia"&&h!=="devoluciones"&&h!=="quienes") return; var d=document.getElementById(h); if(!d) return; d.open=true; setTimeout(function(){ d.scrollIntoView(); },600); })();</script>
 </body>
 </html>
