@@ -31,3 +31,19 @@ shih tzu en la funda (`perro-v.jpg`, armada desde `img/mail-perro.jpg` con fondo
 ## Imágenes del carrusel de la web (`fotos-tela.html`, `fotos-tela.js`, 02/12)
 3 cuadradas 1080×1080 (el carrusel `.pg` es 1:1): `?img=1` las 3 capas del matelasé con flechas, `?img=2` matelasé + forro,
 `?img=3` tela armada con el resumen (impermeable, acolchada, antidesgarro, con cuerpo). El dueño las sube desde el panel.
+
+## Guion de voz en off y texto para publicar (reconstruido el 05/12; el original quedó en un chat viejo)
+Tiempos aproximados de la versión de 42 s:
+- 0–3 "¿Qué hace diferente a nuestra funda?"
+- 3–7,5 "Tiene cuatro capas, y cada una cumple un rol."
+- 7,5–13 "Es tela acolchada unida en rombos: los cuadraditos que ves en la funda."
+- 13–21 "Afuera, tracker impermeable: no pasan el agua, el barro ni los pelos. Adentro, guata, que la hace acolchada. Y fresalina, que la sostiene."
+- 21–26 "Las tres se sellan por ultrasonido y calor, y quedan en una sola pieza."
+- 26–30 "Y la cuarta capa le da terminación y más cuerpo."
+- 30–35,5 "Juntas crean una funda durable, que protege tus asientos y es cómoda para tu perro."
+- 35,5–42 "Los Perrines. Envío gratis a todo el país."
+
+Texto para el reel:
+¿Por qué nuestra funda no es una funda más? 🐶🚗 / Tiene 4 capas: impermeable por fuera, acolchada por dentro y sellada para que dure. /
+✔️ Cubre asiento, respaldo y puertas / ✔️ Laterales que se abren para que suba y baje / ✔️ Envío gratis a todo el país / 🇦🇷 Fabricación propia /
+👉 Link en la bio · losperrines.com.ar / #perros #viajarconperros #fundaparaperros #autos #mascotas
