@@ -19,6 +19,7 @@ El repositorio es **público**: no escribas acá datos sensibles (costos, márge
 | `ig/`, `pet/`, `fb/`, `wa/`, `mayorista/` | Links cortos con utm (Instagram bio, veterinarias, Marketplace/Facebook, WhatsApp, grupos de comerciantes → formulario mayorista). |
 | `vendedores-mensajes.md`, `mayoristas-mensajes.md` | Mensajes de WhatsApp para invitar vendedores y conseguir mayoristas. |
 | `privacidad/` | Política de privacidad (la pidió Google). |
+| `.claude/skills/instagram-los-perrines/` | **Skill de redes** (09/12): reglas de marca, fotos, textos, tamaños y horarios para placas/publicaciones/Marketplace; plantillas en `dev/instagram/plantillas/`. Metricool recomendado como conector para programar (él lo conecta). |
 | `dev/` | Emulador de Apps Script, pruebas y helpers de Playwright; `dev/instagram/` placas (lanzamiento, semana, **vendedor.js**, **mayorista.js**, **promo-historia.html** = historia de promo con precios tachados); `dev/video/` scripts ffmpeg de Reels. |
 | `costos.html`, `insumos.html`, `pagos.html`, `admin-viejo.html` | Herramientas viejas, de respaldo. |
 
