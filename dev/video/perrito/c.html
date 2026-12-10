@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0}
+.c{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;background:#1f2310;color:#fff}
+.foto{position:absolute;left:-60px;top:330px;width:1200px;height:2133px;object-fit:cover}
+.top{position:absolute;left:0;right:0;top:0;padding:250px 70px 260px;background:linear-gradient(rgba(10,12,5,.85),transparent)}
+h1{margin:0;font-size:104px;font-weight:900;line-height:1.02;letter-spacing:-.03em}
+h1 span{color:#D9E15A}
+.top p{font-size:46px;font-weight:600;margin:28px 0 0;color:#eef0dc}
+.fin{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:1920px;padding:0 70px;box-sizing:border-box}
+.fin img{width:300px;height:300px;border-radius:50%;margin-bottom:50px}
+.fin h2{margin:0;font-size:86px;font-weight:900;letter-spacing:-.02em}
+.fin .s{font-size:46px;font-weight:600;color:#cfd3b8;margin:14px 0 60px}
+.cu{font-size:50px;font-weight:600;color:#e9ecd8}
+.cu b{display:block;font-size:110px;font-weight:900;color:#fff;letter-spacing:-.03em;margin:8px 0}
+.tr{font-size:48px;font-weight:700;color:#D9E15A;margin-top:24px}
+.env{font-size:46px;font-weight:600;margin-top:60px}
+.web{margin-top:70px;background:#D9E15A;color:#1f2310;font-size:58px;font-weight:900;padding:26px 54px;border-radius:80px}
+</style></head><body><script>
+const v=new URLSearchParams(location.search).get('v');
+document.write(v==='ini'?`<div class="c"><img class="foto" src="foto.jpg"><div class="top"><h1>¿Tu perro <span>sube al auto</span> y te llena el asiento?</h1><p>Mirá cómo queda con la funda canasto&nbsp;👇</p></div></div>`
+:`<div class="c fin"><img src="logo.png"><h2>Funda canasto 2&nbsp;plazas</h2><div class="s">Impermeable y acolchada<br>Cubre asiento, respaldo y puertas</div>
+<div class="cu">3 cuotas sin interés de<b>$27.800</b></div><div class="tr">o $75.000 por transferencia</div>
+<div class="env">🚚 Envío gratis a todo el país</div><div class="web">losperrines.com.ar</div></div>`);
+</script></body></html>
