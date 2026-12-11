@@ -3,11 +3,11 @@ html,body{margin:0;background:#000}
 #st{position:relative;width:1080px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#F2F3EC;
  background:radial-gradient(75% 65% at 52% 58%,#4a5436 0%,#2a3120 45%,#151a0f 80%,#0d100a 100%)}
 canvas{position:absolute;inset:0}
-.hd{position:absolute;left:0;right:0;top:0;padding:50px 60px 0;display:flex;align-items:center;gap:28px}
+.hd{position:absolute;left:0;right:0;top:0;padding:50px 60px 70px;background:linear-gradient(rgba(10,13,8,.92) 60%,rgba(10,13,8,0));display:flex;align-items:center;gap:28px}
 .hd .n{flex:none;width:92px;height:92px;border-radius:50%;background:#D9E15A;color:#1f2310;display:grid;place-items:center;font-weight:900;font-size:52px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .hd h1{margin:0;font-size:58px;font-weight:800;letter-spacing:-.025em;line-height:1.04}
 .hd p{margin:10px 0 0;font-size:31px;font-weight:500;color:#c9ceb6;line-height:1.28}
-.pie{position:absolute;left:0;right:0;bottom:0;padding:0 60px 40px;display:flex;align-items:center;gap:16px;font-size:29px;font-weight:700;color:#e4e8cf}
+.pie{position:absolute;left:0;right:0;bottom:0;padding:60px 60px 40px;background:linear-gradient(rgba(10,13,8,0),rgba(10,13,8,.9) 55%);display:flex;align-items:center;gap:16px;font-size:29px;font-weight:700;color:#e4e8cf}
 .pie img{width:58px;height:58px;border-radius:50%}
 .pie span{margin-left:auto;color:#D9E15A;font-weight:600;font-size:26px;letter-spacing:.04em}
 .co{position:absolute;pointer-events:none}
@@ -30,8 +30,8 @@ const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDraw
 R.setPixelRatio(1); R.setSize(1080,1080); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=0.95;
 const S=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(28.5,1,1,3000);
-cam.position.set(-360,470,170); cam.lookAt(10,80,24);
+const cam=new THREE.PerspectiveCamera(50,1,1,3000);
+cam.position.set(-185,205,-45); cam.lookAt(18,58,32);
 S.add(new THREE.HemisphereLight(0xf3f6e6,0x2a3120,0.3));
 const key=new THREE.SpotLight(0xfff6e8,1.35,0,0.55,0.6); key.position.set(-260,420,260); key.target.position.set(0,40,20); S.add(key.target);
 key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.radius=8; S.add(key);
@@ -56,6 +56,21 @@ function capsula(w,h,d,mat){
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.2,d-2*bt),bevelEnabled:true,bevelSize:Math.min(2,bt),bevelThickness:bt,bevelSegments:10,curveSegments:24});
   g.translate(0,0,-Math.max(.2,d-2*bt)/2); g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; return m;}
 function postes(x,y,z){[-7,7].forEach(dx=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,11,12),metal); p.position.set(x+dx,y,z); S.add(p);});}
+
+// interior del auto
+const alf=new THREE.MeshStandardMaterial({color:new THREE.Color(0x24251f).convertSRGBToLinear(),roughness:.95});
+const tapiz=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0x3b3a35).convertSRGBToLinear(),roughness:.6,clearcoat:.3});
+const molde=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0x1c1c19).convertSRGBToLinear(),roughness:.35,clearcoat:.6});
+const vidrio=new THREE.MeshPhysicalMaterial({color:0x9fb3a0,transparent:true,opacity:.18,roughness:.05,metalness:0});
+const piso=new THREE.Mesh(new THREE.BoxGeometry(160,4,200),alf); piso.position.set(0,8,40); piso.receiveShadow=true; S.add(piso);
+const tunel=lateral([[60,10],[60,22,50,24],[-30,24],[-40,22,-40,10]],22,6,alf); tunel.position.z=40;
+[1].forEach(sx=>{ // puertas (la de este lado, abierta: no se dibuja) traseras y delanteras
+  [[-58,44],[44,140]].forEach(([z0,z1],k)=>{
+    const d=lateral([[z1,10],[z1,92],[z1-3,98,z1-10,98],[z0+10,98],[z0+3,98,z0,92],[z0,10]],8,3,tapiz); d.position.x=sx*84;
+    const bm=lateral([[z1-6,60],[z1-6,64],[z0+6,64],[z0+6,60]],3,1,molde); bm.position.x=sx*80;
+    const g=new THREE.Mesh(new THREE.PlaneGeometry(z1-z0-12,46),vidrio); g.rotation.y=Math.PI/2; g.position.set(sx*84,121,(z0+z1)/2); S.add(g);
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(4,4,z1-z0-8),molde); fr.position.set(sx*84,146,(z0+z1)/2); S.add(fr);});
+  const pil=new THREE.Mesh(new THREE.BoxGeometry(6,150,9),molde); pil.position.set(sx*84,75,44); S.add(pil);});
 
 // banco trasero (perfil z,y)
 lateral([[24,16],[26,42],[27,52,19,55],[-12,52.5],[-20,52,-23,58],[-34,103],[-37,113,-46,111],[-49,62],[-50,40,-44,16]],134,6,cuero);
@@ -103,13 +118,13 @@ const call=[];
 if(PASO===2){
   RH.forEach((h,i)=>{const top=v3(h.x,108,-31.5);
     correa([top,v3(h.x,113,-35),v3(h.x-6,117.5,-36.5),v3(h.x-6.5,117.5,-44),v3(h.x,117.5,-48),v3(h.x+6.5,117.5,-44),v3(h.x+6,117.5,-36.5),v3(h.x+1,113,-35.2)]);
-    hebilla(v3(h.x,111.5,-34.6)); if(i===0) call.push({p:v3(h.x,117,-40),t:'Apoyacabezas de atrás',dx:110,dy:-70});});
+    hebilla(v3(h.x,111.5,-34.6)); if(i===0) call.push({p:v3(h.x,117,-40),t:'Correa al apoyacabezas de atrás',dx:30,dy:230});});
   FH.forEach((h,i)=>{const s=i?1:-1, corner=v3(s*64,fTop.y,fTop.z+0.5);
     const mid=corner.clone().lerp(h,.5).add(v3(0,4,0));
     correa([corner,mid,v3(h.x-5,h.y,h.z-6.5),v3(h.x-7.5,h.y,h.z),v3(h.x,h.y,h.z+6.5),v3(h.x+7.5,h.y,h.z),v3(h.x+5,h.y,h.z-6.5)]);
-    hebilla(corner.clone().lerp(h,.3).add(v3(0,2.5,0))); if(i===0) call.push({p:v3(h.x,h.y+1,h.z),t:'Apoyacabezas de adelante',dx:-30,dy:200});});
+    hebilla(corner.clone().lerp(h,.3).add(v3(0,2.5,0))); if(i===0) call.push({p:v3(h.x,h.y+1,h.z),t:'Correa a la butaca de adelante',dx:-20,dy:200});});
 }
-if(PASO===1) call.push({p:v3(-14,56,4),t:'Lado acolchado arriba',dx:170,dy:150});
+if(PASO===1) call.push({p:v3(-14,58,4),t:'Lado acolchado arriba',dx:170,dy:150});
 
 R.render(S,cam);
 const sv=document.getElementById('ln');
