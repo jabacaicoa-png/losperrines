@@ -565,6 +565,7 @@ h3{font-weight:600}
 .p-cuo{margin:0;font-size:1rem;color:var(--ink);display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
 .p-cuo b{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .p-cuo span{color:var(--muted)}
+.p-cuo .p-tot{font-size:.78rem;color:#9aa08c}
 .p-tr{margin:2px 0 0;font-size:1rem}
 .p-tr b{color:var(--ok);font-size:1.25rem;font-weight:700}
 .p-tr .off{color:var(--ok);font-weight:700;font-size:.85rem;margin-left:4px}
@@ -1188,7 +1189,7 @@ function pintarProducto(){
     +'<p class="p-cat">Funda para auto · 🇦🇷 Industria argentina</p>'
     +'<h1 class="p-tit">'+esc(p.nombre||"Funda canasto")+'</h1>'
     /* precio: las cuotas primero y después la transferencia (pedido del dueño, 18/11/2026: no mostrar el total con tarjeta grande) */
-    +'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b> <span>(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'
+    +'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b> <span class="p-tot">(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'
     +(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b> por transferencia<span class="off">'+d+'% OFF</span></p>':'')
     +(C.promo&&C.promo.texto?'<p class="p-promo">'+esc(C.promo.texto)+(C.promo.codigo?' <span style="opacity:.8;font-weight:500">· Se aplica solo al comprar.</span>':'')+'</p>':'')
     +(ps.length>1?'<p class="p-lbl">Tamaño: <b>'+esc(sub||p.nombre)+'</b></p><div class="p-op" role="group" aria-label="Tamaño">'+ps.map(function(x){ return '<button type="button" data-psel="'+x.id+'"'+(x.id===p.id?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(x.id==="individual"?"1 plaza":"2 plazas")+(x.disponible<=0?' <small>· sin stock</small>':'')+'</button>'; }).join("")+'</div>':'')
