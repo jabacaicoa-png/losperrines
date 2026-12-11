@@ -30,8 +30,8 @@ const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDraw
 R.setPixelRatio(1); R.setSize(1080,1080); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=0.95;
 const S=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(50,1,1,3000);
-cam.position.set(-185,205,-45); cam.lookAt(18,58,32);
+const cam=new THREE.PerspectiveCamera(47,1,1,3000);
+cam.position.set(-265,158,30); cam.lookAt(10,62,22);
 S.add(new THREE.HemisphereLight(0xf3f6e6,0x2a3120,0.3));
 const key=new THREE.SpotLight(0xfff6e8,1.35,0,0.55,0.6); key.position.set(-260,420,260); key.target.position.set(0,40,20); S.add(key.target);
 key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.radius=8; S.add(key);
@@ -112,7 +112,7 @@ const fTop=frente[frente.length-1];
 [-1,1].forEach(s=>{const xe=s*66; sabana([v3(xe,58,-16),v3(xe+s*5,54,-16),v3(xe+s*9,40,-16),v3(xe+s*9.5,17,-16)],v3(0,0,40),60,40);});
 
 const cintaM=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.55}), hebM=new THREE.MeshPhysicalMaterial({color:0x1d1d1d,roughness:.3,clearcoat:.6});
-function correa(pts){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'); const m=new THREE.Mesh(new THREE.TubeGeometry(cv,140,0.8,8,false),cintaM); m.castShadow=true; S.add(m);}
+function correa(pts){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'); const m=new THREE.Mesh(new THREE.TubeGeometry(cv,140,1.25,8,false),cintaM); m.castShadow=true; S.add(m);}
 function hebilla(p){const m=capsula(6,4.2,2.4,hebM); m.position.copy(p); S.add(m);}
 const call=[];
 if(PASO===2){
