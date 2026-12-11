@@ -593,6 +593,13 @@ h3{font-weight:600}
 .p-desc summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between}
 .p-desc summary::-webkit-details-marker{display:none}
 .p-desc summary::after{content:"+";color:var(--muted);font-weight:400}
+.coloca{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:2px 0 8px}
+.coloca::-webkit-scrollbar{display:none}
+.coloca img{flex:0 0 86%;width:86%;aspect-ratio:1;height:auto;scroll-snap-align:start;border-radius:14px;border:1px solid var(--line);display:block}
+.coloca-dots{display:flex;justify-content:center;gap:7px;margin:0 0 10px}
+.coloca-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.coloca-dots i.on{background:var(--olive)}
+.coloca-tip{font-size:.85rem;color:var(--muted);text-align:center;margin:0 0 6px}
 .p-desc details[open] summary::after{content:"−"}
 .p-desc ul{margin:0 0 14px;padding-left:20px;font-size:.94rem}
 .p-desc li{margin:5px 0}
@@ -1169,7 +1176,7 @@ function pintarProducto(){
     +'<div class="p-desc">'
     +'<details open><summary>Características</summary><ul><li><b>Impermeable:</b> el agua, el barro y los pelos no llegan al tapizado. Se limpia con un trapo húmedo.</li><li><b>Acolchada y antidesgarro:</b> tela trucker matelaseada, resistente a las uñas.</li><li><b>Canasto cerrado:</b> cubre el respaldo, el asiento y la parte de atrás de los asientos delanteros, y los laterales tapan las puertas.</li><li><b>Cierres en las cuatro esquinas:</b> para que tu mascota suba, abrís los de un lado y el lateral baja.</li><li><b>Abertura para el cinturón</b> de seguridad, con abrojo.</li><li>Viene en su <b>estuche</b> para guardarla.</li></ul></details>'
     +'<details><summary>Medidas</summary><ul>'+det.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></details>'
-    +'<details><summary>Cómo se coloca</summary><ul><li>Enganchá las correas a los apoyacabezas de atrás y de adelante, y ajustalas con la hebilla.</li><li>Pasá el cinturón por la abertura y meté los anclajes entre el respaldo y el asiento.</li><li>Levantá los laterales contra las puertas y cerrá los cierres de las esquinas.</li></ul></details>'
+    +'<details><summary>Cómo se coloca</summary>'+(p.id==='doble'?'<div class="coloca">'+[1,2,3,4,5].map(function(n){return '<img src="img/coloca-'+n+'.jpg" loading="lazy" width="900" height="900" alt="Paso '+n+' de 5: cómo se coloca la funda canasto">';}).join('')+'</div><div class="coloca-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div><p class="coloca-tip">Deslizá para ver los 5 pasos →</p>':'')+'<ul><li>Enganchá las correas a los apoyacabezas de atrás y de adelante, y ajustalas con la hebilla.</li><li>Pasá el cinturón por la abertura y meté los anclajes entre el respaldo y el asiento.</li><li>Levantá los laterales contra las puertas y cerrá los cierres de las esquinas.</li></ul></details>'
     +'<details><summary>Tela y lavado</summary><p>Trucker matelaseado impermeable, con forro. Se lava a mano o en lavarropas con programa delicado y agua fría; secar a la sombra.</p></details>'
     +'</div></div>';
   if(window.BBIO){ BBIO.disconnect(); BB.hero=false; BBIO.observe($("#pBuy")); }
@@ -1177,6 +1184,8 @@ function pintarProducto(){
 }
 /* Foto de la tarjeta del producto. Con varias fotos se deslizan con el dedo ahí mismo (carrusel);
    tocar una la abre en grande en esa misma foto. */
+document.addEventListener("scroll",function(e){var t=e.target; if(!t.classList||!t.classList.contains("coloca")) return;
+  var n=Math.round(t.scrollLeft/(t.firstChild.offsetWidth+10)), d=t.nextElementSibling; if(d) [].forEach.call(d.children,function(x,i){x.className=i===n?"on":"";});},true);
 function fotoCard(p,i,ilus){
   var pm=principalDe(p.id), l=MED(p.id), nm=l.length;
   if(pm) l=[pm].concat(l.filter(function(m){return m.id!==pm.id;}));
