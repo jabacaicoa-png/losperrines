@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+#st{position:relative;width:1080px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#F2F3EC;
+ background:radial-gradient(80% 70% at 50% 60%,#3c4630 0%,#232a1b 50%,#12160d 100%)}
+.hd{position:absolute;left:0;right:0;top:0;padding:50px 60px 0;display:flex;align-items:center;gap:28px}
+.hd .n{flex:none;width:92px;height:92px;border-radius:50%;background:#D9E15A;color:#1f2310;display:grid;place-items:center;font-weight:900;font-size:52px}
+.hd h1{margin:0;font-size:58px;font-weight:800;letter-spacing:-.025em;line-height:1.04}
+.hd p{margin:10px 0 0;font-size:31px;font-weight:500;color:#c9ceb6;line-height:1.28}
+.pie{position:absolute;left:0;right:0;bottom:0;padding:0 60px 40px;display:flex;align-items:center;gap:16px;font-size:29px;font-weight:700;color:#e4e8cf}
+.pie img{width:58px;height:58px;border-radius:50%}
+.pie span{margin-left:auto;color:#D9E15A;font-weight:600;font-size:26px;letter-spacing:.04em}
+svg{position:absolute;left:0;top:0}
+.lab{font:700 27px Inter,sans-serif;fill:#F2F3EC}
+</style></head><body>
+<div id="st">
+<svg width="1080" height="1080" viewBox="0 0 1080 1080">
+<defs>
+ <linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c877c"/><stop offset="1" stop-color="#5a564e"/></linearGradient>
+ <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97928a"/><stop offset="1" stop-color="#6a665e"/></linearGradient>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".45"/></filter>
+ <marker id="fl" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D9E15A"/></marker>
+</defs>
+<!-- silueta del auto (techo, ventanas y piso) -->
+<path d="M40 905 L1040 905" stroke="#55603f" stroke-width="3"/>
+<path d="M60 905 L60 470 Q70 300 220 255 Q420 205 640 215 Q820 225 930 330 L1020 470 L1020 905" fill="none" stroke="#4a5436" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g id="escena" filter="url(#sh)"></g>
+<g id="extra"></g>
+</svg>
+<div class="hd"><div class="n" id="num"></div><div><h1 id="tit"></h1><p id="sub"></p></div></div>
+<div class="pie"><img src="logo.png">losperrines.com.ar<span id="pp"></span></div></div>
+<script>
+const P=+(new URLSearchParams(location.search).get('p')||1);
+const T={1:['Apoyala sobre el asiento','Cubrí el respaldo y el asiento de atrás. El frente cuelga hacia el piso.'],
+2:['Enganchá las correas de atrás','Rodeá los apoyacabezas de atrás y cerrá la hebilla.'],
+3:['Subí el frente','Enganchalo a los apoyacabezas de adelante: queda armado el canasto.']};
+num.textContent=P; tit.textContent=T[P][0]; sub.textContent=T[P][1]; pp.textContent='PASO '+P+' DE 5';
+const NS='http://www.w3.org/2000/svg';
+function el(tag,a,parent){const e=document.createElementNS(NS,tag); for(const k in a) e.setAttribute(k,a[k]); (parent||escena).appendChild(e); return e;}
+// asiento trasero
+el('path',{d:'M150 905 L150 700 Q150 652 200 646 L440 636 Q482 634 486 676 L490 905 Z',fill:'url(#gs)'});
+el('path',{d:'M158 690 L104 372 Q98 328 142 322 L196 318 Q232 318 238 356 L268 644 Z',fill:'url(#gs)'});
+// apoyacabezas trasero
+el('rect',{x:146,y:300,width:6,height:30,fill:'#c8cbc2'}); el('rect',{x:170,y:298,width:6,height:30,fill:'#c8cbc2'});
+el('rect',{x:118,y:236,width:88,height:70,rx:30,fill:'url(#gh)',transform:'rotate(-8 162 271)'});
+// butaca delantera (mira a la derecha)
+el('path',{d:'M790 905 L790 720 L1010 720 L1010 905 Z',fill:'#3f3c36'});
+el('path',{d:'M786 720 Q790 668 836 664 L990 668 Q1030 672 1030 712 L1026 742 L786 742 Z',fill:'url(#gs)'});
+el('path',{d:'M800 690 L760 360 Q756 318 798 314 L850 312 Q886 312 890 350 L920 670 Z',fill:'url(#gs)'});
+el('rect',{x:800,y:292,width:6,height:28,fill:'#c8cbc2'}); el('rect',{x:824,y:290,width:6,height:28,fill:'#c8cbc2'});
+el('rect',{x:774,y:226,width:86,height:70,rx:30,fill:'url(#gh)',transform:'rotate(-6 817 261)'});
+
+// funda: trazo grueso con costura punteada y ribete
+function funda(d,g,op){const grp=el('g',{opacity:op||1},g);
+  el('path',{d,fill:'none',stroke:'#0b0c08',"stroke-width":24,"stroke-linecap":'round',"stroke-linejoin":'round'},grp);
+  el('path',{d,fill:'none',stroke:'#26271f',"stroke-width":18,"stroke-linecap":'round',"stroke-linejoin":'round'},grp);
+  el('path',{d,fill:'none',stroke:'#8d907e',"stroke-width":2.2,"stroke-dasharray":'7 6',"stroke-linecap":'round'},grp);
+  return grp;}
+const base='M178 330 Q184 330 186 340 L250 628 Q256 640 272 638 L470 628 Q490 628 492 650';
+const colgado=base+' L500 900';
+const subido=base.replace(' Q490 628 492 650','')+' Q486 628 488 610 L518 450';
+const X=document.getElementById('extra');
+function lab(x,y,t,ax,ay){ // etiqueta con línea a (ax,ay)
+  el('line',{x1:x,y1:y,x2:ax,y2:ay,stroke:'#D9E15A',"stroke-width":3},X); el('circle',{cx:ax,cy:ay,r:7,fill:'#D9E15A'},X);
+  const tx=el('text',{x:x,y:y+9,class:'lab'},X); tx.textContent=t; const b=tx.getBBox();
+  const r=el('rect',{x:b.x-20,y:b.y-10,width:b.width+40,height:b.height+20,rx:26,fill:'rgba(14,18,10,.85)',stroke:'rgba(217,225,90,.75)',"stroke-width":2},X);
+  X.insertBefore(r,tx);}
+function ring(cx,cy,r){el('circle',{cx,cy,r,fill:'none',stroke:'#D9E15A',"stroke-width":5},X);}
+function flecha(d){el('path',{d,fill:'none',stroke:'#D9E15A',"stroke-width":5,"stroke-linecap":'round',"marker-end":'url(#fl)'},X);}
+function correa(d){el('path',{d,fill:'none',stroke:'#050505',"stroke-width":5,"stroke-linecap":'round'});}
+function hebilla(x,y,rot){el('rect',{x:x-9,y:y-6,width:18,height:12,rx:4,fill:'#2a2a2a',stroke:'#555',"stroke-width":1.5,transform:`rotate(${rot||0} ${x} ${y})`});}
+
+function perro(){const g=el('g',{});
+  el('path',{d:'M318 632 Q300 560 340 520 Q370 498 410 512 L428 560 Q440 600 436 632 Z',fill:'#d6c197'},g);
+  el('rect',{x:404,y:548,width:22,height:84,rx:11,fill:'#cbb489'},g);
+  el('path',{d:'M322 630 Q290 600 300 560 Q306 548 314 560 Q312 596 336 626 Z',fill:'#cbb489'},g);
+  el('circle',{cx:420,cy:492,r:38,fill:'#d6c197'},g);
+  el('ellipse',{cx:458,cy:504,rx:24,ry:16,fill:'#e0cda6'},g);
+  el('circle',{cx:478,cy:498,r:6,fill:'#1a1a1a'},g);
+  el('circle',{cx:430,cy:482,r:5,fill:'#1a1a1a'},g);
+  el('ellipse',{cx:398,cy:494,rx:15,ry:30,fill:'#b39a6c',transform:'rotate(18 398 494)'},g);}
+if(P===1){
+  funda(colgado);
+  lab(560,470,'Respaldo',230,470); lab(560,560,'Asiento',370,630); lab(560,780,'Frente: cuelga al piso',497,780);
+}
+if(P===2){
+  funda(colgado);
+  correa('M178 330 Q170 300 150 286 Q112 270 118 252 Q140 228 190 240 Q215 252 200 280 Q190 300 182 318');
+  hebilla(185,312,70);
+  ring(165,276,78);
+  lab(330,200,'Correa al apoyacabezas',230,232);
+}
+if(P===3){
+  funda(colgado,null,.28);
+  funda(subido);
+  correa('M178 330 Q170 300 150 286 Q112 270 118 252 Q140 228 190 240 Q215 252 200 280 Q190 300 182 318'); hebilla(185,312,70);
+  correa('M518 452 Q650 370 790 304 Q812 296 818 306'); hebilla(640,388,-28);
+  flecha('M540 850 Q640 660 548 480');
+  ring(816,290,62);
+  lab(600,410,'Correa a la butaca de adelante',690,350);
+  lab(600,560,'Canasto armado',500,560);
+  perro();
+}
+window.LISTO=true;
+</script></body></html>
