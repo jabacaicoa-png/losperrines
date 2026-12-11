@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+#st{position:relative;width:1080px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#1f2310;
+ background:radial-gradient(85% 75% at 50% 55%,#ffffff 0%,#f3f4f0 65%,#e7e9e2 100%)}
+canvas#c{position:absolute;inset:0}
+.hd{position:absolute;left:0;right:0;top:0;padding:46px 60px 0;display:flex;align-items:center;gap:26px}
+.hd .n{flex:none;width:88px;height:88px;border-radius:50%;background:#4b5320;color:#D9E15A;display:grid;place-items:center;font-weight:900;font-size:50px}
+.hd h1{margin:0;font-size:54px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.hd p{margin:8px 0 0;font-size:30px;font-weight:500;color:#555b47;line-height:1.28}
+.pie{position:absolute;left:0;right:0;bottom:0;padding:0 60px 38px;display:flex;align-items:center;gap:16px;font-size:28px;font-weight:700;color:#4b5320}
+.pie img{width:56px;height:56px;border-radius:50%}
+.pie span{margin-left:auto;color:#7a8064;font-weight:700;font-size:24px;letter-spacing:.06em}
+.zoom{position:absolute;width:230px;height:230px;border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 3px #4b5320}
+.zoom canvas{width:100%;height:100%}
+.lab{position:absolute;font-size:25px;font-weight:800;color:#fff;line-height:1.15;background:#4b5320;border-radius:18px;padding:8px 12px;box-sizing:border-box}
+svg.ln{position:absolute;inset:0;width:1080px;height:1080px;pointer-events:none}
+</style></head><body>
+<div id="st"><canvas id="c" width="1080" height="1080"></canvas><svg class="ln" id="ln"></svg><div id="ov"></div>
+<div class="hd"><div class="n" id="num"></div><div><h1 id="tit"></h1><p id="sub"></p></div></div>
+<div class="pie"><img src="logo.png">losperrines.com.ar<span id="pp"></span></div></div>
+<script src="three.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), PASO=+(Q.get('p')||1);
+const TXT={1:['Apoyala sobre el asiento trasero','Cubrí respaldo y asiento. El frente queda colgando.'],
+2:['Enganchá las correas','A los apoyacabezas de atrás y de adelante: se arma el canasto.']};
+num.textContent=PASO; tit.textContent=TXT[PASO][0]; sub.textContent=TXT[PASO][1]; pp.textContent='PASO '+PASO+' DE 5';
+const v3=(a,b,c)=>new THREE.Vector3(a,b,c), col=h=>new THREE.Color(h).convertSRGBToLinear();
+
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setPixelRatio(1); R.setSize(1080,1080); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.0;
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(29,1,1,3000);
+cam.position.set(-360,330,300); cam.lookAt(8,58,8);
+S.add(new THREE.HemisphereLight(0xffffff,0xa9aca4,0.5));
+const key=new THREE.DirectionalLight(0xffffff,0.85); key.position.set(-200,380,260); key.castShadow=true;
+key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:10,far:1200}); key.shadow.bias=-0.0005; key.shadow.radius=7; S.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.35); fill.position.set(260,160,120); S.add(fill);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.ShadowMaterial({opacity:.14})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; S.add(fl);
+
+// ---------- texturas acolchadas ----------
+function quilt(c0,c1,c2,linea,relieve,dash){const cv=document.createElement('canvas'); cv.width=cv.height=512; const x=cv.getContext('2d'); x.scale(2,2);
+  x.fillStyle=relieve?'#000':c2; x.fillRect(0,0,256,256);
+  [[0,0],[128,0],[256,0],[0,128],[128,128],[256,128],[0,256],[128,256],[256,256],[64,64],[192,64],[64,192],[192,192]].forEach(([cx,cy])=>{
+    const g=x.createRadialGradient(cx-(relieve?0:12),cy-(relieve?0:16),4,cx,cy,66);
+    g.addColorStop(0,relieve?'#fff':c0); g.addColorStop(.75,relieve?'#888':c1); g.addColorStop(1,relieve?'#000':c2);
+    x.fillStyle=g; x.beginPath(); x.moveTo(cx,cy-64); x.lineTo(cx+64,cy); x.lineTo(cx,cy+64); x.lineTo(cx-64,cy); x.closePath(); x.fill();});
+  if(!relieve){x.strokeStyle=linea; x.lineWidth=1.8; if(dash) x.setLineDash(dash);
+   for(let k=-256;k<=512;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k+256,256);x.stroke();x.beginPath();x.moveTo(k+256,0);x.lineTo(k,256);x.stroke();}}
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; if(!relieve) t.encoding=THREE.sRGBEncoding; return t;}
+const relieve=quilt(0,0,0,0,true);
+// materiales de los asientos (estilo ilustración, claros)
+const blanco=new THREE.MeshPhysicalMaterial({color:col(0xe3e4e3),roughness:.55,clearcoat:.3});
+const grisC=new THREE.MeshPhysicalMaterial({color:col(0xdcdddb),roughness:.6,clearcoat:.2});
+const qs=quilt('#d4d5d3','#c3c4c2','#adafac','#8e908c',false,null); qs.repeat.set(1/14,1/14);
+const insertoM=new THREE.MeshPhysicalMaterial({color:0xffffff,map:qs,bumpMap:relieve,bumpScale:1.2,roughness:.65,clearcoat:.15});
+const base=new THREE.MeshStandardMaterial({color:col(0x9a9c98),roughness:.7});
+const metal=new THREE.MeshStandardMaterial({color:0xc9ccc2,roughness:.25,metalness:.9});
+
+// extrusión de un perfil (z,y) a lo ancho (x)
+function lateral(pts,ancho,bev,mat,uvEsc){ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const p=pts[i]; if(p.length===4) s.quadraticCurveTo(p[0],p[1],p[2],p[3]); else s.lineTo(p[0],p[1]);}
+  const g=new THREE.ExtrudeGeometry(s,{depth:ancho-2*bev,bevelEnabled:true,bevelSize:bev*0.25,bevelThickness:bev,bevelSegments:10,curveSegments:24});
+  g.rotateY(-Math.PI/2); g.translate((ancho-2*bev)/2,0,0); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; S.add(m); return m;}
+function capsula(w,h,d,mat){const s=new THREE.Shape(), r=Math.min(w,h)/2-1, x=-w/2+2, y=-h/2+2, W=w-4, H=h-4;
+  s.moveTo(x+r,y);s.lineTo(x+W-r,y);s.quadraticCurveTo(x+W,y,x+W,y+r);s.lineTo(x+W,y+H-r);s.quadraticCurveTo(x+W,y+H,x+W-r,y+H);
+  s.lineTo(x+r,y+H);s.quadraticCurveTo(x,y+H,x,y+H-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const bt=Math.min(4,d/2-0.3); const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.2,d-2*bt),bevelEnabled:true,bevelSize:Math.min(2,bt),bevelThickness:bt,bevelSegments:10,curveSegments:24});
+  g.translate(0,0,-Math.max(.2,d-2*bt)/2); g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; return m;}
+function postes(x,y,z){[-7,7].forEach(dx=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,11,12),metal); p.position.set(x+dx,y,z); S.add(p);});}
+// UV planas para la textura del inserto (proyección por z/y)
+function uvPlanas(m){const g=m.geometry,p=g.attributes.position,uv=[]; for(let i=0;i<p.count;i++){uv.push(p.getX(i)+p.getZ(i),p.getY(i)+p.getZ(i)*.3);} g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));}
+
+// ---------- butaca delantera estilo premium (mira a +z) ----------
+const FH=[];
+function butaca(x,z){
+  const m=lateral([[44,14],[47,40],[49,51,41,54],[2,51],[-5,50.5,-7,57],[-14,112],[-16,121,-25,119],[-27,110],[-21,58],[-18,30],[-16,14]],54,7,blanco); m.position.set(x,0,z);
+  // laterales (bolsters) más altos
+  [-1,1].forEach(s=>{const b=lateral([[42,52],[44,57,38,59],[4,56],[-3,56,-5,62],[-12,104],[-15,108,-19,104],[-12,60],[-6,50],[40,48]],9,4,blanco); b.position.set(x+s*23.5,0,z);});
+  // insertos acolchados (asiento y respaldo)
+  const a=lateral([[39,55.5],[3,53],[3,49],[39,51]],32,1.5,insertoM); a.position.set(x,0,z); uvPlanas(a);
+  const r=lateral([[-5.5,60],[-11.8,103],[-15,103],[-9,58]],32,1.5,insertoM); r.position.set(x,0,z); uvPlanas(r);
+  const pie=lateral([[42,0],[42,14],[-14,14],[-14,0]],40,3,base); pie.position.set(x,0,z);
+  const h=capsula(27,19,12,blanco); h.position.set(x,133,z-18.5); h.rotation.x=-0.17; S.add(h); postes(x,124,z-17.2); FH.push(v3(x,124,z-17.4));}
+butaca(-34,95); butaca(34,95);
+// ---------- banco trasero ----------
+lateral([[24,16],[26,42],[27,52,19,55],[-12,52.5],[-20,52,-23,58],[-34,103],[-37,113,-46,111],[-49,62],[-50,40,-44,16]],134,6,blanco);
+lateral([[24,0],[24,16],[-44,16],[-44,0]],120,3,base);
+const RH=[]; [-42,42].forEach(x=>{const h=capsula(28,19,12,blanco); h.position.set(x,125,-42); h.rotation.x=-0.24; S.add(h); postes(x,115.5,-39.8); RH.push(v3(x,124,-42));});
+
+// ---------- funda ----------
+const telaM=new THREE.MeshPhysicalMaterial({map:quilt('#3d3e37','#202119','#121310','#6f7166',false,[5,5]),bumpMap:relieve,bumpScale:1.6,roughness:.62,clearcoat:.25,clearcoatRoughness:.6,side:THREE.DoubleSide});
+const ribM=new THREE.MeshStandardMaterial({color:0x0e0f0a,roughness:.5});
+function sabana(pts,E,ns,ne){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'), P=cv.getSpacedPoints(ns), len=cv.getLength(), el=E.length();
+  const pos=[],uv=[],idx=[];
+  for(let i=0;i<=ns;i++)for(let j=0;j<=ne;j++){const p=P[i].clone().addScaledVector(E,j/ne); pos.push(p.x,p.y,p.z); uv.push(j/ne*el/22,i/ns*len/22);}
+  for(let i=0;i<ns;i++)for(let j=0;j<ne;j++){const a=i*(ne+1)+j,b=a+ne+1; idx.push(a,b,a+1,b,b+1,a+1);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,telaM); m.castShadow=m.receiveShadow=true; S.add(m);
+  [0,1].forEach(k=>{const c2=new THREE.CatmullRomCurve3(P.map(p=>p.clone().addScaledVector(E,k)),false,'centripetal'); const t=new THREE.Mesh(new THREE.TubeGeometry(c2,160,1.1,8,false),ribM); t.castShadow=true; S.add(t);});
+  return P;}
+const X0=-66, W=132;
+const fb=[v3(X0,108,-31.5),v3(X0,82,-26),v3(X0,60,-20.8),v3(X0,57,-15),v3(X0,57.4,0),v3(X0,58.4,16)];
+const frente = PASO===1 ? [v3(X0,56,25.5),v3(X0,46,30),v3(X0,28,31),v3(X0,13,31.5)] : [v3(X0,59.5,23),v3(X0,68,25),v3(X0,82,27),v3(X0,96,29)];
+sabana(fb.concat(frente),v3(W,0,0),180,70);
+const fTop=frente[frente.length-1];
+[-1,1].forEach(s=>{const xe=s*66; sabana([v3(xe,58,-16),v3(xe+s*5,54,-16),v3(xe+s*9,40,-16),v3(xe+s*9.5,17,-16)],v3(0,0,40),60,40);});
+
+// ---------- correas ----------
+const cintaM=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.55}), hebM=new THREE.MeshPhysicalMaterial({color:0x1d1d1d,roughness:.3,clearcoat:.6});
+function correa(pts){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'); const m=new THREE.Mesh(new THREE.TubeGeometry(cv,140,1.2,8,false),cintaM); m.castShadow=true; S.add(m);}
+function hebilla(p,ry){const m=capsula(6.5,4.4,2.6,hebM); m.position.copy(p); if(ry) m.rotation.y=ry; S.add(m); return m;}
+const zooms=[];
+if(PASO===2){
+  RH.forEach((h,i)=>{const top=v3(h.x,108,-31.5);
+    correa([top,v3(h.x,113,-35),v3(h.x-6,117.5,-36.5),v3(h.x-6.5,117.5,-44),v3(h.x,117.5,-48),v3(h.x+6.5,117.5,-44),v3(h.x+6,117.5,-36.5),v3(h.x+1,113,-35.2)]);
+    const hb=hebilla(v3(h.x,111.5,-32)); if(i===0) zooms.push({p:v3(h.x,115,-38),eye:v3(h.x-30,150,-5),t:'Correa al apoyacabezas de atrás',x:40,y:250});});
+  FH.forEach((h,i)=>{const s=i?1:-1, corner=v3(s*64,fTop.y,fTop.z+0.5);
+    const mid=corner.clone().lerp(h,.5).add(v3(0,4,0));
+    correa([corner,mid,v3(h.x-5,h.y,h.z-6.5),v3(h.x-7.5,h.y,h.z),v3(h.x,h.y,h.z+6.5),v3(h.x+7.5,h.y,h.z),v3(h.x+5,h.y,h.z-6.5)]);
+    hebilla(corner.clone().lerp(h,.3).add(v3(0,2.5,0)));
+    if(i===1) zooms.push({p:v3(h.x,h.y,h.z-3),eye:v3(h.x-25,h.y+28,h.z-38),t:'Correa a la butaca de adelante',x:810,y:250});});
+}
+
+R.render(S,cam);
+// zooms circulares (cámara cercana)
+const sv=document.getElementById('ln');
+zooms.forEach(z=>{const d=document.createElement('div'); d.className='zoom'; d.style.left=z.x+'px'; d.style.top=z.y+'px'; ov.appendChild(d);
+  const cv=document.createElement('canvas'); cv.width=cv.height=460; d.appendChild(cv);
+  const r2=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); r2.setSize(460,460,false); r2.outputEncoding=THREE.sRGBEncoding; r2.toneMapping=THREE.ACESFilmicToneMapping; r2.setClearColor(0xf1f2ee,1);
+  const c2=new THREE.PerspectiveCamera(30,1,1,2000); c2.position.copy(z.eye); c2.lookAt(z.p); r2.render(S,c2);
+  const p=z.p.clone().project(cam), X=(p.x+1)/2*1080, Y=(1-p.y)/2*1080, cx=z.x+115, cy=z.y+115;
+  sv.innerHTML+=`<line x1="${cx}" y1="${cy}" x2="${X}" y2="${Y}" stroke="#4b5320" stroke-width="3"/><circle cx="${X}" cy="${Y}" r="7" fill="#4b5320"/>`;
+  const l=document.createElement('div'); l.className='lab'; l.textContent=z.t; l.style.width='240px'; l.style.left=(z.x-5)+'px'; l.style.top=(z.y+250)+'px'; l.style.textAlign='center'; ov.appendChild(l);});
+window.LISTO=true;
+</script></body></html>
