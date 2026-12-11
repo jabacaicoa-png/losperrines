@@ -150,7 +150,7 @@ const PASOS=[[3,7.5,1,'Apoyala sobre el asiento trasero','Cubrí respaldo y asie
  [12.5,17,3,'Cerrá los laterales','Con los cierres de las esquinas.'],
  [17,21.5,4,'Pasá el cinturón','Por la abertura con abrojo, para el arnés.'],
  [21.5,26,5,'Para que suba y baje','Abrí el lateral del lado de la puerta.']];
-const DUR=35, G0=17, GD=5.5; // giro para ver el frente colgado de las butacas
+const DUR=35, G0=12.5, GD=5.5; // giro para ver el frente colgado de las butacas
 const CAM0={p:v3(-310,330,340),l:v3(6,56,8)}, CAMZ={p:v3(-215,235,175),l:v3(-24,58,-8)}, CAML={p:v3(-320,250,220),l:v3(-36,52,4)};
 let pasoAct=-1;
 function frame(T){
@@ -178,14 +178,15 @@ function frame(T){
   const kz=ease(cl(t,17.2,18.4))*(1-ease(cl(t,20.4,21.6))), kl=ease(cl(t,21.8,22.8))*(1-ease(cl(t,24.6,25.8)));
   P.lerp(CAMZ.p,kz).lerp(CAML.p,kl); L.lerp(CAMZ.l,kz).lerp(CAML.l,kl);
   const r=Math.hypot(P.x,P.z), a0=Math.atan2(P.z,P.x)+orb*(1-kz)*(1-kl); P.x=r*Math.cos(a0); P.z=r*Math.sin(a0);
-  if(giro){ const k=ease(cl(T,G0,G0+3.3)), back=ease(cl(T,G0+GD-0.9,G0+GD));
-    const a=THREE.MathUtils.lerp(2.3,0.12,k), rad=470, P2=v3(rad*Math.cos(a),THREE.MathUtils.lerp(340,300,Math.sin(k*Math.PI)),rad*Math.sin(a)+20), L2=v3(0,76,28);
+  if(giro){ const k=ease(cl(T,G0,G0+2.6)), back=ease(cl(T,G0+GD-1.1,G0+GD));
+    const CB=v3(12,440,-250), LB=v3(0,62,30);
+    const P2=P.clone().lerp(CB,k); P2.y+=90*Math.sin(k*Math.PI); const L2=L.clone().lerp(LB,k);
     P=P2.lerp(P,back); L=L2.lerp(L,back);}
   cam.position.copy(P); cam.lookAt(L);
   R.render(S,cam);
   // textos
   intro.style.opacity=1-cl(t,2.4,3); 
-  const ps=giro?[G0,G0+GD,'✓','Así queda armado','Colgada de las butacas de adelante con sus correas.']:PASOS.find(p=>t>=p[0]&&t<p[1]);
+  const ps=giro?[G0,G0+GD,'✓','Así queda colgada','Vista desde atrás: el frente cubre los respaldos de adelante.']:PASOS.find(p=>t>=p[0]&&t<p[1]);
   if(ps&&ps[2]!==pasoAct){pasoAct=ps[2]; num.textContent=ps[2]; tit.textContent=ps[3]; sub.textContent=ps[4];}
   const tc=giro?T:t, cf=ps?Math.min(cl(tc,ps[0],ps[0]+.4),1-cl(tc,ps[1]-.35,ps[1])):0; card.style.opacity=cf; card.style.transform=`translateY(${(1-cf)*20}px)`;
   bi.style.width=(cl(T,3,DUR-3.5)*100)+'%'; barra.style.opacity=T<DUR-3.2?1:0;
