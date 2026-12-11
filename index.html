@@ -601,7 +601,15 @@ h3{font-weight:600}
 .cpasos h3 span{flex:none;width:36px;height:36px;border-radius:10px;background:var(--olive);color:var(--on-olive);display:grid;place-items:center;font-size:1.05rem;font-weight:800}
 .cpasos p{margin:0 0 12px 48px;color:var(--muted);font-size:1rem;line-height:1.45}
 .cpasos img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#fff}
-@media(min-width:900px){.coloca-sec .wrap{max-width:1080px}.cpasos{grid-template-columns:1fr 1fr;gap:44px 36px}}
+.cpasos .cta{display:none}
+@media(min-width:900px){.coloca-sec .wrap{max-width:1080px}.cpasos{grid-template-columns:1fr 1fr;gap:44px 36px}
+ .cpasos .cta{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;background:var(--olive);color:var(--on-olive);border-radius:16px;padding:44px 40px;align-self:end;aspect-ratio:900/696;box-sizing:border-box}
+ .cpasos .cta h3{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--on-olive)}
+ .cpasos .cta p{margin:0;color:#dfe3d2;font-size:1.05rem;line-height:1.5}
+ .cpasos .cta .bt{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+ .cpasos .cta a{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:13px 22px;font-weight:700;text-decoration:none}
+ .cpasos .cta .c1{background:var(--ball);color:#1E2418}
+ .cpasos .cta .c2{background:transparent;color:var(--on-olive);border:1.5px solid rgba(242,243,236,.55)}}
 
 .p-desc details[open] summary::after{content:"−"}
 .p-desc ul{margin:0 0 14px;padding-left:20px;font-size:.94rem}
@@ -695,6 +703,7 @@ h3{font-weight:600}
       <li><h3><span>3</span>Cerrá los laterales</h3><p>Subí los laterales contra las puertas y cerrá los cierres de las esquinas.</p><img src="img/coloca-3.jpg" width="900" height="696" loading="lazy" alt="Laterales de la funda cerrados con cierre en las esquinas"></li>
       <li><h3><span>4</span>Pasá el cinturón</h3><p>Por la abertura con abrojo sacás la traba del cinturón para enganchar el arnés de tu perro.</p><img src="img/coloca-4.jpg" width="900" height="696" loading="lazy" alt="Abertura con abrojo para la traba del cinturón"></li>
       <li><h3><span>5</span>Para que suba y baje</h3><p>Abrí el cierre del lado de la puerta y bajá el lateral. Después lo volvés a cerrar.</p><img src="img/coloca-5.jpg" width="900" height="696" loading="lazy" alt="Lateral del lado de la puerta abierto para que el perro suba y baje"></li>
+      <li class="cta" aria-hidden="false"><h3>Lista en un par de minutos</h3><p>Si tenés alguna duda con tu auto, escribinos y te ayudamos a colocarla.</p><div class="bt"><a class="c1" href="#producto">Comprar la funda</a><a class="c2" target="_blank" rel="noopener" href="https://wa.me/5491156699104?text=%C2%A1Hola!%20Tengo%20una%20duda%20sobre%20c%C3%B3mo%20se%20coloca%20la%20funda.">💬 WhatsApp</a></div></li>
     </ol>
   </div>
 </section>
