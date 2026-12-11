@@ -21,7 +21,8 @@ svg.ln{position:absolute;inset:0;width:1080px;height:1080px;pointer-events:none}
 <div class="pie"><img src="logo.png">losperrines.com.ar<span id="pp"></span></div></div>
 <script src="three.min.js"></script>
 <script>
-const Q=new URLSearchParams(location.search), PASO=+(Q.get('p')||1);
+const Q=new URLSearchParams(location.search), PASO=+(Q.get('p')||1), LIMPIO=Q.get('limpio')==='1';
+if(LIMPIO) document.head.insertAdjacentHTML('beforeend','<style>.top,.hd,.pie{display:none!important}#st:before{display:none}#st{background:#fff}</style>');
 const TXT={1:['Apoyala sobre el asiento trasero','Cubrí respaldo y asiento. El frente queda colgando.'],
 2:['Enganchá las correas','A los apoyacabezas de atrás y de adelante: se arma el canasto.'],
 3:['Cerrá los laterales','Subí los dos laterales y cerrá los cierres de las esquinas.'],
