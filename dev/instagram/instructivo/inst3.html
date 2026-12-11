@@ -23,7 +23,10 @@ svg.ln{position:absolute;inset:0;width:1080px;height:1080px;pointer-events:none}
 <script>
 const Q=new URLSearchParams(location.search), PASO=+(Q.get('p')||1);
 const TXT={1:['Apoyala sobre el asiento trasero','Cubrí respaldo y asiento. El frente queda colgando.'],
-2:['Enganchá las correas','A los apoyacabezas de atrás y de adelante: se arma el canasto.']};
+2:['Enganchá las correas','A los apoyacabezas de atrás y de adelante: se arma el canasto.'],
+3:['Cerrá los laterales','Subí los dos laterales y cerrá los cierres de las esquinas.'],
+4:['Pasá el cinturón','Por la abertura con abrojo sacás la traba para enganchar el arnés.'],
+5:['Para que suba y baje','Abrí el cierre del lado de la puerta y bajá el lateral.']};
 num.textContent=PASO; tit.textContent=TXT[PASO][0]; sub.textContent=TXT[PASO][1]; pp.textContent='Paso '+PASO+' de 5';
 const v3=(a,b,c)=>new THREE.Vector3(a,b,c), col=h=>new THREE.Color(h).convertSRGBToLinear();
 
@@ -32,7 +35,7 @@ R.setPixelRatio(1); R.setSize(1080,1080); R.shadowMap.enabled=true; R.shadowMap.
 R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.0;
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(29,1,1,3000);
-cam.position.set(-360,330,300); cam.lookAt(8,64,8);
+cam.position.set(-360,PASO>1?375:330,300); cam.lookAt(8,64,8);
 S.add(new THREE.HemisphereLight(0xffffff,0xa9aca4,0.5));
 const key=new THREE.DirectionalLight(0xffffff,0.85); key.position.set(-200,380,260); key.castShadow=true;
 key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:10,far:1200}); key.shadow.bias=-0.0005; key.shadow.radius=7; S.add(key);
@@ -106,23 +109,42 @@ const fb=[v3(X0,108,-31.5),v3(X0,82,-26),v3(X0,60,-20.8),v3(X0,57,-15),v3(X0,57.
 const frente = PASO===1 ? [v3(X0,56,25.5),v3(X0,46,30),v3(X0,28,31),v3(X0,13,31.5)] : [v3(X0,59.5,23),v3(X0,68,25),v3(X0,82,27),v3(X0,96,29)];
 sabana(fb.concat(frente),v3(W,0,0),180,70);
 const fTop=frente[frente.length-1];
-[-1,1].forEach(s=>{const xe=s*66; sabana([v3(xe,58,-16),v3(xe+s*5,54,-16),v3(xe+s*9,40,-16),v3(xe+s*9.5,17,-16)],v3(0,0,40),60,40);});
+const cierreM=new THREE.MeshStandardMaterial({color:0x8d9084,roughness:.35,metalness:.7});
+function cierre(a,b){const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),20,0.9,8,false),cierreM); S.add(t); const sl=new THREE.Mesh(new THREE.BoxGeometry(2.2,3.2,1.6),cierreM); sl.position.copy(b).add(v3(0,-2,0)); S.add(sl);}
+const ZIPS=[];
+[-1,1].forEach(s=>{const xe=s*66, arriba = PASO>=3 && !(PASO===5 && s<0);
+  if(arriba){ sabana([v3(xe,58,-17),v3(xe+s*1,77,-17.5),v3(xe+s*1.5,95,-18)],v3(0,0,41),50,40);
+    cierre(v3(xe+s*1.2,59,24),v3(xe+s*1.8,95,24.5)); cierre(v3(xe+s*1.2,59,-17.5),v3(xe+s*1.8,95,-18.2)); ZIPS.push(v3(xe+s*1.5,80,24.2)); }
+  else sabana([v3(xe,58,-16),v3(xe+s*5,54,-16),v3(xe+s*9,40,-16),v3(xe+s*9.5,17,-16)],v3(0,0,40),60,40);});
 
 // ---------- correas ----------
 const cintaM=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.55}), hebM=new THREE.MeshPhysicalMaterial({color:0x1d1d1d,roughness:.3,clearcoat:.6});
 function correa(pts){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'); const m=new THREE.Mesh(new THREE.TubeGeometry(cv,140,1.2,8,false),cintaM); m.castShadow=true; S.add(m);}
 function hebilla(p,ry){const m=capsula(6.5,4.4,2.6,hebM); m.position.copy(p); if(ry) m.rotation.y=ry; S.add(m); return m;}
 const zooms=[];
-if(PASO===2){
+if(PASO>=2){
   RH.forEach((h,i)=>{const top=v3(h.x,108,-31.5);
     correa([top,v3(h.x,113,-35),v3(h.x-6,117.5,-36.5),v3(h.x-6.5,117.5,-44),v3(h.x,117.5,-48),v3(h.x+6.5,117.5,-44),v3(h.x+6,117.5,-36.5),v3(h.x+1,113,-35.2)]);
-    const hb=hebilla(v3(h.x,111.5,-32)); if(i===0) zooms.push({p:v3(h.x,115,-38),eye:v3(h.x-30,150,-5),t:'Correa al apoyacabezas de atrás',x:40,y:290});});
+    const hb=hebilla(v3(h.x,111.5,-32)); if(i===0&&PASO===2) zooms.push({p:v3(h.x,115,-38),eye:v3(h.x-30,150,-5),t:'Correa al apoyacabezas de atrás',x:40,y:290});});
   FH.forEach((h,i)=>{const s=i?1:-1, corner=v3(s*64,fTop.y,fTop.z+0.5);
     const mid=corner.clone().lerp(h,.5).add(v3(0,4,0));
     correa([corner,mid,v3(h.x-5,h.y,h.z-6.5),v3(h.x-7.5,h.y,h.z),v3(h.x,h.y,h.z+6.5),v3(h.x+7.5,h.y,h.z),v3(h.x+5,h.y,h.z-6.5)]);
     hebilla(corner.clone().lerp(h,.3).add(v3(0,2.5,0)));
-    if(i===1) zooms.push({p:v3(h.x,h.y,h.z-3),eye:v3(h.x-25,h.y+28,h.z-38),t:'Correa a la butaca de adelante',x:810,y:290});});
+    if(i===1&&PASO===2) zooms.push({p:v3(h.x,h.y,h.z-3),eye:v3(h.x-16,h.y+14,h.z-24),t:'Correa a la butaca de adelante',x:810,y:290});});
 }
+
+if(PASO===3) zooms.push({p:ZIPS[1]||ZIPS[0],eye:(ZIPS[1]||ZIPS[0]).clone().add(v3(-22,14,30)),t:'Cierre en cada esquina',x:810,y:300});
+if(PASO===4){ // abertura con abrojo y traba del cinturón
+  const neg=new THREE.MeshStandardMaterial({color:0x050505,roughness:.9}), abr=new THREE.MeshStandardMaterial({color:0x34352f,roughness:1});
+  const xs=-28, p0=v3(xs,57.3,-15.5);
+  const ab=new THREE.Mesh(new THREE.BoxGeometry(16,0.6,3.2),neg); ab.position.copy(p0).add(v3(0,0.5,0)); S.add(ab);
+  [-2.4,2.4].forEach(dz=>{const t=new THREE.Mesh(new THREE.BoxGeometry(17,0.5,1.4),abr); t.position.copy(p0).add(v3(0,0.6,dz)); S.add(t);});
+  const tr=new THREE.Group(); tr.position.copy(p0).add(v3(0,4.5,0)); tr.rotation.x=-0.35; S.add(tr);
+  const cuerpo=new THREE.Mesh(new THREE.BoxGeometry(6.5,9,3),new THREE.MeshPhysicalMaterial({color:0x141414,roughness:.35,clearcoat:.5})); tr.add(cuerpo);
+  const rojo=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.6,0.6),new THREE.MeshStandardMaterial({color:0xd8282b,roughness:.4})); rojo.position.set(0,1.2,1.6); tr.add(rojo);
+  correa([p0.clone().add(v3(0,9,1)),p0.clone().add(v3(1,9,8)),p0.clone().add(v3(4,58.6-p0.y+1,18)),p0.clone().add(v3(10,58.6-p0.y+1,26))]);
+  zooms.push({p:p0.clone().add(v3(0,4,0)),eye:p0.clone().add(v3(-20,26,30)),t:'Abertura con abrojo para la traba',x:810,y:300});}
+if(PASO===5) zooms.push({p:v3(-70,45,4),eye:v3(-120,80,40),t:'Lateral abierto del lado de la puerta',x:40,y:300});
 
 R.render(S,cam);
 // zooms circulares (cámara cercana)
