@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#1E2418;background:#fff}
+#st:before{content:"";position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(rgba(242,243,236,0),#F2F3EC 70%)}
+canvas#c{position:absolute;inset:0}
+.top{position:absolute;left:0;right:0;top:0;background:#D9E15A;color:#1E2418;text-align:center;font-weight:700;font-size:34px;padding:22px 20px}
+.card{position:absolute;left:40px;right:40px;top:150px;display:flex;align-items:center;gap:28px;background:rgba(255,255,255,.94);border-radius:28px;padding:26px 30px;box-shadow:0 10px 30px rgba(30,36,24,.10);will-change:opacity,transform}
+.card .n{flex:none;width:118px;height:118px;border-radius:24px;background:#4E5B3A;color:#F2F3EC;display:grid;place-items:center;font-weight:800;font-size:66px}
+.card h1{margin:0;font-size:70px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.card p{margin:12px 0 0;font-size:40px;font-weight:500;color:#5E6656;line-height:1.28}
+#intro{position:absolute;left:60px;right:60px;top:200px;text-align:center}
+#intro h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-.03em;line-height:1.02}
+#intro p{margin:22px 0 0;font-size:44px;font-weight:500;color:#5E6656}
+.pie{position:absolute;left:0;right:0;bottom:0;padding:0 60px 70px;display:flex;align-items:center;gap:18px;font-size:38px;font-weight:700;color:#4E5B3A}
+.pie img{width:78px;height:78px;border-radius:50%}
+#barra{position:absolute;left:60px;right:60px;bottom:180px;height:10px;border-radius:5px;background:#D9DCCF;overflow:hidden}
+#barra i{display:block;height:100%;width:0;background:#4E5B3A}
+#fin{position:absolute;inset:0;background:#F2F3EC;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#fin img{width:300px;height:300px;border-radius:50%;margin-bottom:50px}
+#fin h2{margin:0;font-size:84px;font-weight:800;letter-spacing:-.02em}
+#fin p{margin:20px 60px 0;font-size:44px;color:#5E6656;font-weight:500}
+#fin .web{margin-top:60px;background:#4E5B3A;color:#F2F3EC;font-size:56px;font-weight:800;padding:26px 56px;border-radius:18px}
+#fin .env{margin-top:40px;font-size:42px;font-weight:600;color:#1E2418}
+</style></head><body>
+<div id="st"><canvas id="c" width="1080" height="1920"></canvas>
+<div class="top">Cómo se coloca la funda canasto 🐾</div>
+<div id="intro"><h1>¿Cómo se coloca?</h1><p>En 5 pasos, en un par de minutos</p></div>
+<div class="card" id="card"><div class="n" id="num"></div><div><h1 id="tit"></h1><p id="sub"></p></div></div>
+<div id="barra"><i id="bi"></i></div>
+<div class="pie"><img src="logo.png">losperrines.com.ar</div>
+<div id="fin"><img src="logo.png"><h2>Funda canasto</h2><p>Impermeable y acolchada · cubre asiento, respaldo y puertas</p><div class="env">🚚 Envío gratis a todo el país</div><div class="web">losperrines.com.ar</div></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+const v3=(a,b,c)=>new THREE.Vector3(a,b,c), col=h=>new THREE.Color(h).convertSRGBToLinear();
+
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setPixelRatio(1); R.setSize(1080,1920); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.0;
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(36,1080/1920,1,3000);
+S.add(new THREE.HemisphereLight(0xffffff,0xa9aca4,0.5));
+const key=new THREE.DirectionalLight(0xffffff,0.85); key.position.set(-200,380,260); key.castShadow=true;
+key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:10,far:1200}); key.shadow.bias=-0.0005; key.shadow.radius=7; S.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.35); fill.position.set(260,160,120); S.add(fill);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.ShadowMaterial({color:0x3a4529,opacity:.16})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; S.add(fl);
+
+// ---------- texturas acolchadas ----------
+function quilt(c0,c1,c2,linea,relieve,dash){const cv=document.createElement('canvas'); cv.width=cv.height=512; const x=cv.getContext('2d'); x.scale(2,2);
+  x.fillStyle=relieve?'#000':c2; x.fillRect(0,0,256,256);
+  [[0,0],[128,0],[256,0],[0,128],[128,128],[256,128],[0,256],[128,256],[256,256],[64,64],[192,64],[64,192],[192,192]].forEach(([cx,cy])=>{
+    const g=x.createRadialGradient(cx-(relieve?0:12),cy-(relieve?0:16),4,cx,cy,66);
+    g.addColorStop(0,relieve?'#fff':c0); g.addColorStop(.75,relieve?'#888':c1); g.addColorStop(1,relieve?'#000':c2);
+    x.fillStyle=g; x.beginPath(); x.moveTo(cx,cy-64); x.lineTo(cx+64,cy); x.lineTo(cx,cy+64); x.lineTo(cx-64,cy); x.closePath(); x.fill();});
+  if(!relieve){x.strokeStyle=linea; x.lineWidth=1.8; if(dash) x.setLineDash(dash);
+   for(let k=-256;k<=512;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k+256,256);x.stroke();x.beginPath();x.moveTo(k+256,0);x.lineTo(k,256);x.stroke();}}
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; if(!relieve) t.encoding=THREE.sRGBEncoding; return t;}
+const relieve=quilt(0,0,0,0,true);
+// materiales de los asientos (estilo ilustración, claros)
+const blanco=new THREE.MeshPhysicalMaterial({color:col(0xe9eae2),roughness:.55,clearcoat:.3});
+const grisC=new THREE.MeshPhysicalMaterial({color:col(0xdcdddb),roughness:.6,clearcoat:.2});
+const qs=quilt('#dfe2d5','#cdd1c0','#b6bba7','#8f9680',false,null); qs.repeat.set(1/14,1/14);
+const insertoM=new THREE.MeshPhysicalMaterial({color:0xffffff,map:qs,bumpMap:relieve,bumpScale:1.2,roughness:.65,clearcoat:.15});
+const base=new THREE.MeshStandardMaterial({color:col(0x9da291),roughness:.7});
+const metal=new THREE.MeshStandardMaterial({color:0xc9ccc2,roughness:.25,metalness:.9});
+
+// extrusión de un perfil (z,y) a lo ancho (x)
+function lateral(pts,ancho,bev,mat,uvEsc){ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const p=pts[i]; if(p.length===4) s.quadraticCurveTo(p[0],p[1],p[2],p[3]); else s.lineTo(p[0],p[1]);}
+  const g=new THREE.ExtrudeGeometry(s,{depth:ancho-2*bev,bevelEnabled:true,bevelSize:bev*0.25,bevelThickness:bev,bevelSegments:10,curveSegments:24});
+  g.rotateY(-Math.PI/2); g.translate((ancho-2*bev)/2,0,0); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; S.add(m); return m;}
+function capsula(w,h,d,mat){const s=new THREE.Shape(), r=Math.min(w,h)/2-1, x=-w/2+2, y=-h/2+2, W=w-4, H=h-4;
+  s.moveTo(x+r,y);s.lineTo(x+W-r,y);s.quadraticCurveTo(x+W,y,x+W,y+r);s.lineTo(x+W,y+H-r);s.quadraticCurveTo(x+W,y+H,x+W-r,y+H);
+  s.lineTo(x+r,y+H);s.quadraticCurveTo(x,y+H,x,y+H-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const bt=Math.min(4,d/2-0.3); const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.2,d-2*bt),bevelEnabled:true,bevelSize:Math.min(2,bt),bevelThickness:bt,bevelSegments:10,curveSegments:24});
+  g.translate(0,0,-Math.max(.2,d-2*bt)/2); g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; return m;}
+function postes(x,y,z){[-7,7].forEach(dx=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,11,12),metal); p.position.set(x+dx,y,z); S.add(p);});}
+// UV planas para la textura del inserto (proyección por z/y)
+function uvPlanas(m){const g=m.geometry,p=g.attributes.position,uv=[]; for(let i=0;i<p.count;i++){uv.push(p.getX(i)+p.getZ(i),p.getY(i)+p.getZ(i)*.3);} g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));}
+
+// ---------- butaca delantera estilo premium (mira a +z) ----------
+const FH=[];
+function butaca(x,z){
+  const m=lateral([[44,14],[47,40],[49,51,41,54],[2,51],[-5,50.5,-7,57],[-14,112],[-16,121,-25,119],[-27,110],[-21,58],[-18,30],[-16,14]],54,7,blanco); m.position.set(x,0,z);
+  // laterales (bolsters) más altos
+  [-1,1].forEach(s=>{const b=lateral([[42,52],[44,57,38,59],[4,56],[-3,56,-5,62],[-12,104],[-15,108,-19,104],[-12,60],[-6,50],[40,48]],9,4,blanco); b.position.set(x+s*23.5,0,z);});
+  // insertos acolchados (asiento y respaldo)
+  const a=lateral([[39,55.5],[3,53],[3,49],[39,51]],32,1.5,insertoM); a.position.set(x,0,z); uvPlanas(a);
+  const r=lateral([[-5.5,60],[-11.8,103],[-15,103],[-9,58]],32,1.5,insertoM); r.position.set(x,0,z); uvPlanas(r);
+  const pie=lateral([[42,0],[42,14],[-14,14],[-14,0]],40,3,base); pie.position.set(x,0,z);
+  const h=capsula(27,19,12,blanco); h.position.set(x,133,z-18.5); h.rotation.x=-0.17; S.add(h); postes(x,124,z-17.2); FH.push(v3(x,124,z-17.4));}
+butaca(-34,95); butaca(34,95);
+// ---------- banco trasero ----------
+lateral([[24,16],[26,42],[27,52,19,55],[-12,52.5],[-20,52,-23,58],[-34,103],[-37,113,-46,111],[-49,62],[-50,40,-44,16]],134,6,blanco);
+lateral([[24,0],[24,16],[-44,16],[-44,0]],120,3,base);
+const RH=[]; [-42,42].forEach(x=>{const h=capsula(28,19,12,blanco); h.position.set(x,125,-42); h.rotation.x=-0.24; S.add(h); postes(x,115.5,-39.8); RH.push(v3(x,124,-42));});
+
+
+// ---------- funda (dinámica) ----------
+const telaM=new THREE.MeshPhysicalMaterial({map:quilt('#3d3e37','#202119','#121310','#6f7166',false,[5,5]),bumpMap:relieve,bumpScale:1.6,roughness:.62,clearcoat:.25,clearcoatRoughness:.6,side:THREE.DoubleSide,transparent:true});
+const ribM=new THREE.MeshStandardMaterial({color:0x0e0f0a,roughness:.5,transparent:true});
+function hoja(ns,ne){const g=new THREE.BufferGeometry(), n=(ns+1)*(ne+1); g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(n*3),3));
+  const uv=new Float32Array(n*2), idx=[]; for(let i=0;i<ns;i++)for(let j=0;j<ne;j++){const a=i*(ne+1)+j,b=a+ne+1; idx.push(a,b,a+1,b,b+1,a+1);} g.setIndex(idx); g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  const m=new THREE.Mesh(g,telaM); m.castShadow=m.receiveShadow=true; S.add(m); return {m,ns,ne,rib:[]};}
+function actualizar(h,pts,E){const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'), P=cv.getSpacedPoints(h.ns), len=cv.getLength(), el=E.length();
+  const pos=h.m.geometry.attributes.position, uv=h.m.geometry.attributes.uv;
+  for(let i=0;i<=h.ns;i++)for(let j=0;j<=h.ne;j++){const k=i*(h.ne+1)+j, p=P[i].clone().addScaledVector(E,j/h.ne); pos.setXYZ(k,p.x,p.y,p.z); uv.setXY(k,j/h.ne*el/22,i/h.ns*len/22);}
+  pos.needsUpdate=uv.needsUpdate=true; h.m.geometry.computeVertexNormals(); h.m.geometry.computeBoundingSphere();
+  h.rib.forEach(t=>{S.remove(t); t.geometry.dispose();}); h.rib=[0,1].map(k=>{const c2=new THREE.CatmullRomCurve3(P.map(p=>p.clone().addScaledVector(E,k)),false,'centripetal'); const t=new THREE.Mesh(new THREE.TubeGeometry(c2,120,1.1,8,false),ribM); t.castShadow=true; S.add(t); return t;});}
+const lerpV=(A,B,k)=>A.map((p,i)=>p.clone().lerp(B[i],k));
+const ease=x=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, cl=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+const X0=-66, W=132;
+const fb=[v3(X0,108,-31.5),v3(X0,82,-26),v3(X0,60,-20.8),v3(X0,57,-15),v3(X0,57.4,0),v3(X0,58.4,16)];
+const FR1=[v3(X0,56,25.5),v3(X0,46,30),v3(X0,28,31),v3(X0,13,31.5)], FR2=[v3(X0,59.5,23),v3(X0,68,25),v3(X0,82,27),v3(X0,96,29)];
+const ST1=fb.concat(FR1), ST2=fb.concat(FR2);
+const ST0=ST1.map((p,i)=>v3(p.x,150+i*0.5,p.z*0.6-10)); // flotando, más plana, antes de caer
+const main=hoja(150,60);
+const LAT={}; [-1,1].forEach(s=>{const xe=s*66; LAT[s]={h:hoja(40,30),
+  down:[v3(xe,58,-16.5),v3(xe+s*5,54,-16.5),v3(xe+s*9,40,-16.5),v3(xe+s*9.5,17,-16.5)],
+  up:[v3(xe,58,-17),v3(xe+s*.7,70,-17.2),v3(xe+s*1.2,83,-17.5),v3(xe+s*1.6,95,-17.8)]};});
+const ELAT=v3(0,0,40.8);
+// correas que "crecen"
+const cintaM=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.55}), hebM=new THREE.MeshPhysicalMaterial({color:0x1d1d1d,roughness:.3,clearcoat:.6});
+const correas=[];
+function correaDef(fn){const o={fn,mesh:null,heb:capsula(6.5,4.4,2.6,hebM)}; o.heb.visible=false; S.add(o.heb); correas.push(o); return o;}
+RH.forEach(h=>correaDef(()=>({pts:[v3(h.x,108,-31.5),v3(h.x,113,-35),v3(h.x-6,117.5,-36.5),v3(h.x-6.5,117.5,-44),v3(h.x,117.5,-48),v3(h.x+6.5,117.5,-44),v3(h.x+6,117.5,-36.5),v3(h.x+1,113,-35.2)],hb:v3(h.x,111.5,-32)})));
+const fTopNow={p:FR2[3].clone()};
+FH.forEach((h,i)=>{const s=i?1:-1; correaDef(()=>{const c0=v3(s*64,fTopNow.p.y,fTopNow.p.z+.5); return {pts:[c0,c0.clone().lerp(h,.5).add(v3(0,4,0)),v3(h.x-5,h.y,h.z-6.5),v3(h.x-7.5,h.y,h.z),v3(h.x,h.y,h.z+6.5),v3(h.x+7.5,h.y,h.z),v3(h.x+5,h.y,h.z-6.5)],hb:c0.clone().lerp(h,.3).add(v3(0,2.5,0))};});});
+function correaSet(o,k){if(o.mesh){S.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh=null;} o.heb.visible=k>0.97; if(k<=0.01) return;
+  const d=o.fn(), cv=new THREE.CatmullRomCurve3(d.pts,false,'centripetal'), P=cv.getSpacedPoints(120).slice(0,Math.max(2,Math.round(121*k)));
+  o.mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),Math.max(4,P.length),1.2,8,false),cintaM); o.mesh.castShadow=true; S.add(o.mesh); o.heb.position.copy(d.hb);}
+// cierres
+const cierreM=new THREE.MeshStandardMaterial({color:0x8d9084,roughness:.35,metalness:.7});
+const zips=[]; [-1,1].forEach(s=>{const xe=s*66; [24.3,-17.6].forEach(z=>{const a=v3(xe+s*1.2,59,z), b=v3(xe+s*1.8,95,z);
+  const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),20,0.9,8,false),cierreM); S.add(t);
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(2.4,3.4,1.8),cierreM); S.add(sl); zips.push({s,t,sl,a,b});});});
+// abertura y traba del cinturón
+const neg=new THREE.MeshStandardMaterial({color:0x050505,roughness:.9}), abr=new THREE.MeshStandardMaterial({color:0x34352f,roughness:1});
+const p0=v3(-28,57.3,-15.5), slit=new THREE.Group(); S.add(slit);
+const ab=new THREE.Mesh(new THREE.BoxGeometry(16,0.6,3.2),neg); ab.position.copy(p0).add(v3(0,0.5,0)); slit.add(ab);
+[-2.4,2.4].forEach(dz=>{const t=new THREE.Mesh(new THREE.BoxGeometry(17,0.5,1.4),abr); t.position.copy(p0).add(v3(0,0.6,dz)); slit.add(t);});
+const tr=new THREE.Group(); S.add(tr);
+const cuerpo=new THREE.Mesh(new THREE.BoxGeometry(6.5,9,3),new THREE.MeshPhysicalMaterial({color:0x141414,roughness:.35,clearcoat:.5})); tr.add(cuerpo);
+const rojo=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.6,0.6),new THREE.MeshStandardMaterial({color:0xd8282b,roughness:.4})); rojo.position.set(0,1.2,1.6); tr.add(rojo);
+
+// ---------- guion ----------
+const PASOS=[[3,7.5,1,'Apoyala sobre el asiento trasero','Cubrí respaldo y asiento.'],
+ [7.5,12.5,2,'Enganchá las correas','Atrás y adelante: se arma el canasto.'],
+ [12.5,17,3,'Cerrá los laterales','Con los cierres de las esquinas.'],
+ [17,21.5,4,'Pasá el cinturón','Por la abertura con abrojo, para el arnés.'],
+ [21.5,26,5,'Para que suba y baje','Abrí el lateral del lado de la puerta.']];
+const DUR=29.5;
+const CAM0={p:v3(-310,330,340),l:v3(6,56,8)}, CAMZ={p:v3(-215,235,175),l:v3(-24,58,-8)}, CAML={p:v3(-320,250,220),l:v3(-36,52,4)};
+let pasoAct=-1;
+function frame(t){
+  // funda
+  const kDrop=ease(cl(t,3.2,5.6)), kFr=ease(cl(t,10,11.8)), kLat=ease(cl(t,13,14.8)), kZip=ease(cl(t,14.8,16.2)), kBaja=ease(cl(t,22.3,24.2));
+  const st = kFr>0 ? lerpV(ST1,ST2,kFr) : lerpV(ST0,ST1,kDrop);
+  telaM.opacity=ribM.opacity=Math.min(1,cl(t,3,3.6)); main.m.visible=t>3;
+  actualizar(main,st,v3(W,0,0)); fTopNow.p.copy(st[st.length-1]);
+  [-1,1].forEach(s=>{const L=LAT[s]; let k=kLat; if(s<0) k=kLat*(1-kBaja);
+    const dn=lerpV(L.down.map(p=>v3(p.x,p.y+(1-kDrop)*92,p.z*0.6-10)),L.down,kDrop);
+    actualizar(L.h,lerpV(dn,L.up,k),ELAT); L.h.m.visible=t>3;});
+  // correas: atrás 7.8-9.4, adelante 11.2-12.4 (después de subir el frente)
+  correaSet(correas[0],ease(cl(t,7.9,9.1))); correaSet(correas[1],ease(cl(t,8.3,9.5)));
+  correaSet(correas[2],ease(cl(t,11.3,12.3))); correaSet(correas[3],ease(cl(t,11.5,12.5)));
+  // cierres
+  zips.forEach(z=>{const up=z.s<0?kLat*(1-kBaja):kLat; const zz=z.s<0?kZip*(1-kBaja):kZip; z.t.visible=z.sl.visible=up>0.98||(z.s<0&&kBaja>0&&kBaja<0.05);
+    if(z.s<0&&kBaja>0){z.t.visible=false; z.sl.visible=false;}
+    z.sl.position.copy(z.a.clone().lerp(z.b,zz)).add(v3(0,-1,0));});
+  // cinturón
+  const kTr=ease(cl(t,18.3,19.8)); slit.visible=t>17.3; tr.visible=t>18.2;
+  tr.position.copy(p0).add(v3(0,-4+9*kTr,0)); tr.rotation.x=-0.35*kTr;
+  // cámara
+  const orb=Math.sin(t/DUR*Math.PI)*0.18; let P=CAM0.p.clone(), L=CAM0.l.clone();
+  const kz=ease(cl(t,17.2,18.4))*(1-ease(cl(t,20.4,21.6))), kl=ease(cl(t,21.8,22.8))*(1-ease(cl(t,24.6,25.8)));
+  P.lerp(CAMZ.p,kz).lerp(CAML.p,kl); L.lerp(CAMZ.l,kz).lerp(CAML.l,kl);
+  const r=Math.hypot(P.x,P.z), a0=Math.atan2(P.z,P.x)+orb*(1-kz)*(1-kl); P.x=r*Math.cos(a0); P.z=r*Math.sin(a0);
+  cam.position.copy(P); cam.lookAt(L);
+  R.render(S,cam);
+  // textos
+  intro.style.opacity=1-cl(t,2.4,3); 
+  const ps=PASOS.find(p=>t>=p[0]&&t<p[1]);
+  if(ps&&ps[2]!==pasoAct){pasoAct=ps[2]; num.textContent=ps[2]; tit.textContent=ps[3]; sub.textContent=ps[4];}
+  const cf=ps?Math.min(cl(t,ps[0],ps[0]+.4),1-cl(t,ps[1]-.35,ps[1])):0; card.style.opacity=cf; card.style.transform=`translateY(${(1-cf)*20}px)`;
+  bi.style.width=(cl(t,3,26)*100)+'%'; barra.style.opacity=t<26.3?1:0;
+  fin.style.opacity=cl(t,26.2,26.9);
+}
+window.DUR=DUR; frame(0); window.LISTO=true;
+</script></body></html>
