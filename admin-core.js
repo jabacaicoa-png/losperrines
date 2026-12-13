@@ -253,7 +253,7 @@ function dlgCero(p){
     +'<label class="f" style="margin-top:6px"><span>Para confirmar, escribí <b>BORRAR</b></span><input id="ceroConf" autocomplete="off" autocapitalize="characters"></label>'
     +'<div class="acts"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn danger" data-a="ceroOk">Borrar datos de prueba</button></div>');
 }
-var MED_DEST="portada";
+var MED_DEST="portada", MED_ORD=null;   /* MED_ORD: modo "Ordenar" (lista de ids en el orden tocado) */
 function urlImg(id,w){ return "https://lh3.googleusercontent.com/d/"+id+"=w"+(w||400); }
 function vFotos(d){
   var dest=[["portada","Portada de la web"]].concat((d.productos||[]).map(function(p){return [p.id,p.nombre];}));
@@ -264,7 +264,14 @@ function vFotos(d){
     +'<div class="block" style="margin-top:0"><label class="btn main" style="cursor:pointer">＋ Subir fotos o videos<input type="file" id="medFile" accept="image/*,video/*" multiple hidden></label>'+' <button class="btn ghost" data-a="mYt">＋ Pegar link de YouTube</button>'
     +'<p class="muted small" style="margin:10px 0 0">Las fotos se achican solas para que la web cargue rápido. Videos: mejor por YouTube (subilo como <b>No listado</b> y pegá el link): en la web arranca solo, sin sonido y sin el menú que pone Drive.</p><div id="medProg" class="muted small" style="margin:8px 0 0"></div></div>';
   if(!lista.length) return h+'<div class="empty" style="margin-top:14px">Todavía no hay fotos ni videos acá.</div>';
+  if(MED_ORD&&MED_ORD.dest!==MED_DEST) MED_ORD=null;
+  if(lista.length>1) h+=MED_ORD
+    ?'<div class="block medord-bar" style="margin-top:14px"><p style="margin:0 0 10px"><b>Tocá las fotos en el orden que querés.</b> La primera que toques va primero. Si te equivocás, volvé a tocarla y se le borra el número. Las que no toques quedan al final.</p><button class="btn main" data-a="mOrdOk"'+(MED_ORD.ids.length?'':' disabled')+'>Guardar orden ('+MED_ORD.ids.length+')</button> <button class="btn ghost" data-a="mOrdNo">Cancelar</button>'+(MED_ORD.ids.length?' <button class="btn ghost" data-a="mOrdCero">Empezar de nuevo</button>':'')+'</div>'
+    :'<div style="margin-top:14px"><button class="btn ghost" data-a="mOrdIni">↕ Ordenar todas</button></div>';
   h+='<div class="medgrid" style="margin-top:14px">'+lista.map(function(m,i){
+    if(MED_ORD){ var n=MED_ORD.ids.indexOf(m.id);
+      var pv=m.tipo==="img"?'<img src="'+urlImg(m.drive,400)+'" alt="'+esc(m.nombre)+'" loading="lazy">':m.tipo==="yt"?'<div class="medvid" style="background:#000 url(https://i.ytimg.com/vi/'+esc(m.drive)+'/hqdefault.jpg) center/cover">▶<small>YouTube</small></div>':'<div class="medvid">▶<small>Video</small></div>';
+      return '<div class="medcard medsel'+(n>=0?' on':'')+'" data-a="mOrdTap" data-id="'+esc(m.id)+'" role="button">'+pv+(n>=0?'<span class="mednum">'+(n+1)+'</span>':'')+'</div>'; }
     var prev=m.tipo==="img"?'<img src="'+urlImg(m.drive,400)+'" alt="'+esc(m.nombre)+'" loading="lazy">':m.tipo==="yt"?'<div class="medvid" style="background:#000 url(https://i.ytimg.com/vi/'+esc(m.drive)+'/hqdefault.jpg) center/cover">▶<small>YouTube</small></div>':'<div class="medvid">▶<small>Video</small></div>';
     return '<div class="medcard">'+prev+(m.principal?'<span class="medbadge">★ Principal</span>':'')
       +'<div class="medacts"><button class="btn ghost" data-a="mOrd" data-id="'+esc(m.id)+'" data-dir="-1" aria-label="Mover antes"'+(i===0?' disabled':'')+'>◀</button>'
@@ -438,6 +445,11 @@ document.addEventListener("click",function(e){
   }
   else if(a==="avisar") accion("avisar",{},null,t).then(function(r){ if(r) toast("Avisos enviados: "+r.avisados+(r.faltan?". Faltan "+r.faltan+" por el límite diario de mails: probá mañana.":""),6000); });
   else if(a==="mOrd") accion("ordenMedia",{id:id,dir:t.dataset.dir},null,t);
+  else if(a==="mOrdIni"){ MED_ORD={dest:MED_DEST,ids:[]}; render(); }
+  else if(a==="mOrdNo"){ MED_ORD=null; render(); }
+  else if(a==="mOrdCero"){ MED_ORD.ids=[]; render(); }
+  else if(a==="mOrdTap"){ var k=MED_ORD.ids.indexOf(id); if(k>=0) MED_ORD.ids.splice(k,1); else MED_ORD.ids.push(id); render(); }
+  else if(a==="mOrdOk"){ var ids=MED_ORD.ids.slice(); accion("ordenMediaLista",{destino:MED_DEST,ids:ids},"Orden guardado",t).then(function(r){ if(r) MED_ORD=null; render(); }); }
   else if(a==="mPri") accion("principalMedia",{id:id},"Foto principal actualizada",t);
   else if(a==="mYt"){ var u=prompt("Pegá el link del video de YouTube (subilo como «No listado»):"); if(u&&u.trim()) accion("linkMedia",{destino:MED_DEST,url:u.trim()},"Video agregado",t); }
   else if(a==="mDel"){ if(confirm("¿Borrar este archivo de la web? (Si es un video de YouTube, sigue en tu canal.)")) accion("borrarMedia",{id:id},"Archivo borrado",t); }

@@ -97,7 +97,7 @@ var CONFIG_DEF = [
   ['ga_property_id','','Número de la propiedad de Google Analytics (solo números, no el G-...), para el Tablero.'],
   ['meta_test_code','','Código de "Probar eventos" de Meta (ej. TEST12345). Solo mientras probás; después dejalo vacío.']
 ];
-var SISTEMA_VERSION = '01/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
+var SISTEMA_VERSION = '13/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
 var REPO_GH = 'jabacaicoa-png/losperrines';   // de acá se baja la versión nueva (repositorio público, rama main)
 var VENDIDO = ['pagado','exportado','despachado','entregado'];
 var RESERVA = ['reserva','pendiente_mp'];
@@ -198,6 +198,7 @@ function rutear(r) {
     case 'linkMedia': return conLock(function () { return linkMedia(r); });
     case 'borrarMedia': return conLock(function () { return borrarMedia(r.id); });
     case 'ordenMedia': return conLock(function () { return ordenMedia(r.id, r.dir); });
+    case 'ordenMediaLista': return conLock(function () { return ordenMediaLista(r.destino, r.ids); });
     case 'principalMedia': return conLock(function () { return principalMedia(r.id); });
     case 'recuperar': return listaRecuperar();
     case 'difusionCargar': return conLock(function () { return difusionCargar(r); });
@@ -1886,6 +1887,15 @@ function ordenMedia(id, dir) {
   mismos.forEach(function (x, k) { x.orden = k + 1; });
   var t = mismos[i].orden; mismos[i].orden = mismos[j].orden; mismos[j].orden = t;
   mismos.forEach(function (x) { setear(H.media, x._fila, {orden: x.orden}); });
+  return {};
+}
+/* Ordenar todas las fotos de un destino de una vez (13/12/2026): ids en el orden elegido; las que no vienen quedan al final como estaban. */
+function ordenMediaLista(destino, ids) {
+  ids = (Array.isArray(ids) ? ids : []).map(String);
+  var mismos = filas(H.media).filter(function (x) { return String(x.destino) === String(destino); }).sort(function (a, b) { return num(a.orden) - num(b.orden); });
+  var pos = {}; ids.forEach(function (id, k) { if (!(id in pos)) pos[id] = k; });
+  mismos.sort(function (a, b) { var pa = String(a.id) in pos ? pos[String(a.id)] : 1e6, pb = String(b.id) in pos ? pos[String(b.id)] : 1e6; return pa - pb || num(a.orden) - num(b.orden); });
+  mismos.forEach(function (x, k) { if (num(x.orden) !== k + 1) setear(H.media, x._fila, {orden: k + 1}); });
   return {};
 }
 function principalMedia(id) {

@@ -216,6 +216,10 @@ dialog::backdrop{background:rgba(20,24,14,.5)}
 .medcard img,.medvid{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--field)}
 .medvid{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2rem;color:var(--muted)}
 .medvid small{font-size:.8rem}
+.medsel{cursor:pointer;outline:3px solid transparent;transition:outline-color .15s}
+.medsel.on{outline-color:var(--olive)}
+.medsel img,.medsel .medvid{opacity:.55}.medsel.on img,.medsel.on .medvid{opacity:1}
+.mednum{position:absolute;top:8px;left:8px;width:44px;height:44px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.35rem;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .medbadge{position:absolute;top:8px;left:8px;background:var(--ball);color:#1E2418;font-weight:700;font-size:.75rem;border-radius:999px;padding:2px 8px}
 .medacts{display:flex;gap:4px;padding:6px;justify-content:space-between}
 .medacts .btn{padding:6px 8px;flex:1}
