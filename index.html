@@ -576,7 +576,6 @@ h3{font-weight:600}
 .pp-main span{font-size:1rem;color:var(--ok);font-weight:600}
 .pp-cu{margin-top:4px!important;font-size:1.05rem;color:var(--ink)}
 .pp-cu b{font-size:1.2rem;font-weight:700}
-.pp-cu s{color:#B3261E;font-size:.95rem;font-weight:600}
 .pp-tot{font-size:.78rem;color:#9aa08c}
 .p-tr{margin:2px 0 0;font-size:1rem}
 .p-tr b{color:var(--ok);font-size:1.25rem;font-weight:700}
@@ -1206,7 +1205,7 @@ function pintarProducto(){
     +(n>1&&p.precio_transferencia<p.precio_tarjeta
       ?'<div class="pp">'+(p.antes_transferencia>p.precio_transferencia?'<p class="pp-antes"><s>'+money(p.antes_transferencia)+'</s></p>':'')
         +'<p class="pp-main"><b>'+money(p.precio_transferencia)+'</b> <span>por transferencia</span></p>'
-        +'<p class="pp-cu">o '+n+' cuotas sin interés de '+(p.antes_tarjeta>p.precio_tarjeta?'<s>'+money(p.antes_tarjeta/n)+'</s> ':'')+'<b>'+money(p.precio_tarjeta/n)+'</b></p>'
+        +'<p class="pp-cu">o '+n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b></p>'
         +'<p class="pp-tot">(total con tarjeta '+money(p.precio_tarjeta)+')</p></div>'
       :'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de '+(p.antes_tarjeta>p.precio_tarjeta?'<s class="p-antes">'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b>'+' <span class="p-tot">(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'+(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b>'+(p.antes_transferencia>p.precio_transferencia?' <s class="p-antes2">'+money(p.antes_transferencia)+'</s>':'')+' por transferencia<span class="off">'+d+'% OFF</span></p>':''))
     +(C.promo&&C.promo.texto?'<p class="p-promo">'+esc(C.promo.texto)+(C.promo.codigo?' <span style="opacity:.8;font-weight:500">· Se aplica solo al comprar.</span>':'')+'</p>':'')
