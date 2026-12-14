@@ -89,6 +89,10 @@ var CONFIG_DEF = [
   ['promo_codigo','','Promo en la web: código que se carga solo en el carrito (opcional).'],
   ['promo_desde','','Promo en la web: primer día que se muestra (AAAA-MM-DD).'],
   ['promo_hasta','','Promo en la web: último día que se muestra (AAAA-MM-DD).'],
+  ['promo_precio_tarjeta','','Promo: precio con tarjeta de la 2 plazas mientras dura la promo (vacío = el de siempre). Se ve el de siempre tachado.'],
+  ['promo_precio_transferencia','','Promo: precio por transferencia de la 2 plazas mientras dura la promo (vacío = el de siempre).'],
+  ['promo_precio2_tarjeta','','Promo: precio con tarjeta de la 1 plaza mientras dura la promo (vacío = el de siempre).'],
+  ['promo_precio2_transferencia','','Promo: precio por transferencia de la 1 plaza mientras dura la promo (vacío = el de siempre).'],
   ['alerta_despacho_dias','2','Días desde el pago para avisar que un pedido se está atrasando.'],
   ['consulta_entrega_dias','5','Días después del despacho para preguntarle al cliente si le llegó (vacío = no preguntar).'],
   ['instagram','losperrines_','Tu usuario de Instagram, sin @ (se lo mostramos al cliente cuando recibe).'],
@@ -97,7 +101,7 @@ var CONFIG_DEF = [
   ['ga_property_id','','Número de la propiedad de Google Analytics (solo números, no el G-...), para el Tablero.'],
   ['meta_test_code','','Código de "Probar eventos" de Meta (ej. TEST12345). Solo mientras probás; después dejalo vacío.']
 ];
-var SISTEMA_VERSION = '13/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
+var SISTEMA_VERSION = '14/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
 var REPO_GH = 'jabacaicoa-png/losperrines';   // de acá se baja la versión nueva (repositorio público, rama main)
 var VENDIDO = ['pagado','exportado','despachado','entregado'];
 var RESERVA = ['reserva','pendiente_mp'];
@@ -274,7 +278,17 @@ function productos(c) {
   function lineas(t) { return String(t || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(String); }
   var l = [{id: 'doble', nombre: c.producto || 'Funda tipo canasto', tarjeta: num(c.precio_tarjeta), transferencia: num(c.precio_transferencia), activo: true, sub: c.sub1 || '', medidas: lineas(c.medidas1)}];
   l.push({id: 'individual', nombre: c.producto2 || 'Funda tipo canasto individual', tarjeta: num(c.precio2_tarjeta), transferencia: num(c.precio2_transferencia), activo: c.activo2 === 'SI', sub: c.sub2 || '', medidas: lineas(c.medidas2)});
+  if (preciosPromoVigentes(c)) [['', l[0]], ['2', l[1]]].forEach(function (x) {   // promo con precio rebajado (14/12/2026): el de siempre queda como "antes" (tachado)
+    var p = x[1], tj = num(c['promo_precio' + x[0] + '_tarjeta']), tr = num(c['promo_precio' + x[0] + '_transferencia']);
+    if (tj > 0 && tj < p.tarjeta) { p.antes_tarjeta = p.tarjeta; p.tarjeta = tj; }
+    if (tr > 0 && tr < p.transferencia) { p.antes_transferencia = p.transferencia; p.transferencia = tr; }
+  });
   return l;
+}
+/* Los precios de promo valen solo entre promo_desde y promo_hasta (inclusive). Sin fecha de fin no se aplican, así nunca quedan para siempre. */
+function preciosPromoVigentes(c) {
+  var t = ahora(), de = diaCfg(c.promo_desde), ha = diaCfg(c.promo_hasta, true);
+  return !!ha && t <= ha && (!de || t >= de);
 }
 function itemsDe(p) {
   if (p.items) { try { var j = JSON.parse(p.items); if (Array.isArray(j) && j.length) return j; } catch (e) {} }
@@ -300,12 +314,13 @@ function publicoConfig(r) {
   var c = cfg(), s = stock();
   var vista = r.vista && c.clave_vista && String(r.vista) === c.clave_vista;
   var prods = productos(c).filter(function (p) { return p.activo; }).map(function (p) {
-    return {id: p.id, nombre: p.nombre, precio_tarjeta: p.tarjeta, precio_transferencia: p.transferencia, disponible: Math.max(0, s[p.id].disponible), sub: p.sub, medidas: p.medidas};
+    return {id: p.id, nombre: p.nombre, precio_tarjeta: p.tarjeta, precio_transferencia: p.transferencia, antes_tarjeta: p.antes_tarjeta || 0, antes_transferencia: p.antes_transferencia || 0, disponible: Math.max(0, s[p.id].disponible), sub: p.sub, medidas: p.medidas};
   });
+  var pd = prods.filter(function (p) { return p.id === 'doble'; })[0] || {};
   return {
     abierta: c.tienda_abierta === 'SI' || !!vista, publica: c.tienda_abierta === 'SI',
     vista: !!vista && c.tienda_abierta !== 'SI',   // el cartel de vista previa solo con la tienda cerrada al público
-    precio_tarjeta: num(c.precio_tarjeta), precio_transferencia: num(c.precio_transferencia),
+    precio_tarjeta: pd.precio_tarjeta || num(c.precio_tarjeta), precio_transferencia: pd.precio_transferencia || num(c.precio_transferencia),
     cuotas: num(c.cuotas_max), whatsapp: c.whatsapp, producto: c.producto, valor_envio: num(c.valor_envio),
     disponible: Math.max(0, s.doble.disponible), productos: prods, media: listaMedia(), promo: promoActiva(c, !!vista)
   };
