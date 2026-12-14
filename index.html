@@ -568,15 +568,14 @@ h3{font-weight:600}
 .p-cuo .p-tot{font-size:.78rem;color:#9aa08c}
 .p-cuo .p-antes{color:#B3261E;font-size:1.05rem;font-weight:600;margin-right:2px}   /* precio de siempre tachado en rojo durante una promo (15/12/2026) */
 .p-tr .p-antes2{color:#B3261E;font-size:.95rem;font-weight:600}
-.pp{margin:6px 0 0;display:grid;gap:6px}   /* precios: transferencia y cuotas, mismo tamaño (15/12/2026) */
-.pp-f{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
-.pp-f+.pp-f{border-top:1px solid var(--line);padding-top:6px}
-.pp-l{width:100%;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pp{margin:6px 0 0;display:grid;gap:6px}   /* precios (15/12/2026, formato del dueño): tachado + transferencia + 10% OFF / "o 3 cuotas sin interés de" tachado + precio */
+.pp-f{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
 .pp-f b{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
 .pp-tr b{color:var(--ok)}
-.pp-f s{color:#B3261E;font-size:1.05rem;font-weight:600}
-.pp-n{font-size:.8rem;color:#9aa08c}
-.pp-tr .pp-n{color:var(--ok);font-weight:700;font-size:.85rem}
+.pp-f s{color:#B3261E;font-size:1rem;font-weight:600}
+.pp-n{color:var(--ok);font-weight:700;font-size:.9rem}
+.pp-l{font-size:1rem;color:var(--ink)}
+.pp-tot{width:100%;font-size:.78rem;color:#9aa08c;margin-top:-2px}
 .p-tr{margin:2px 0 0;font-size:1rem}
 .p-tr b{color:var(--ok);font-size:1.25rem;font-weight:700}
 .p-tr .off{color:var(--ok);font-weight:700;font-size:.85rem;margin-left:4px}
@@ -1201,8 +1200,8 @@ function pintarProducto(){
     +'<h1 class="p-tit">'+esc(p.nombre||"Funda canasto")+'</h1>'
     /* precio (15/12/2026, aprobado por el dueño): transferencia primero y cuotas abajo, los dos números del mismo tamaño (pedido del dueño) */
     +(n>1&&p.precio_transferencia<p.precio_tarjeta
-      ?'<div class="pp"><p class="pp-f pp-tr"><span class="pp-l">Por transferencia</span>'+(p.antes_transferencia>p.precio_transferencia?'<s>'+money(p.antes_transferencia)+'</s>':'')+'<b>'+money(p.precio_transferencia)+'</b><span class="pp-n">'+d+'% OFF</span></p>'
-        +'<p class="pp-f"><span class="pp-l">'+n+' cuotas sin interés de</span>'+(p.antes_tarjeta>p.precio_tarjeta?'<s>'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b><span class="pp-n">(total '+money(p.precio_tarjeta)+')</span></p></div>'
+      ?'<div class="pp"><p class="pp-f pp-tr">'+(p.antes_transferencia>p.precio_transferencia?'<s>'+money(p.antes_transferencia)+'</s>':'')+'<b>'+money(p.precio_transferencia)+'</b><span class="pp-n">'+d+'% OFF <small>por transferencia</small></span></p>'
+        +'<p class="pp-f pp-cu"><span class="pp-l">o '+n+' cuotas sin interés de</span>'+(p.antes_tarjeta>p.precio_tarjeta?'<s>'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b><span class="pp-tot">(total '+money(p.precio_tarjeta)+')</span></p></div>'
       :'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de '+(p.antes_tarjeta>p.precio_tarjeta?'<s class="p-antes">'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b>'+' <span class="p-tot">(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'+(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b>'+(p.antes_transferencia>p.precio_transferencia?' <s class="p-antes2">'+money(p.antes_transferencia)+'</s>':'')+' por transferencia<span class="off">'+d+'% OFF</span></p>':''))
     +(C.promo&&C.promo.texto?'<p class="p-promo">'+esc(C.promo.texto)+(C.promo.codigo?' <span style="opacity:.8;font-weight:500">· Se aplica solo al comprar.</span>':'')+'</p>':'')
     +(ps.length>1?'<p class="p-lbl">Tamaño: <b>'+esc(sub||p.nombre)+'</b></p><div class="p-op" role="group" aria-label="Tamaño">'+ps.map(function(x){ return '<button type="button" data-psel="'+x.id+'"'+(x.id===p.id?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(x.id==="individual"?"1 plaza":"2 plazas")+(x.disponible<=0?' <small>· sin stock</small>':'')+'</button>'; }).join("")+'</div>':'')
