@@ -1201,8 +1201,7 @@ function pintarProducto(){
   box.innerHTML=gal+'<div class="pi">'
     +'<p class="p-cat">Funda para auto · 🇦🇷 Industria argentina</p>'
     +'<h1 class="p-tit">'+esc(p.nombre||"Funda canasto")+'</h1>'
-    /* precio: las cuotas primero y después la transferencia (pedido del dueño, 18/11/2026: no mostrar el total con tarjeta grande) */
-    /* precio (15/12/2026, vista previa): transferencia primero y cuotas abajo, los dos números del mismo tamaño (pedido del dueño) */
+    /* precio (15/12/2026, aprobado por el dueño): transferencia primero y cuotas abajo, los dos números del mismo tamaño (pedido del dueño) */
     +(n>1&&p.precio_transferencia<p.precio_tarjeta
       ?'<div class="pp"><p class="pp-f pp-tr"><span class="pp-l">Por transferencia</span>'+(p.antes_transferencia>p.precio_transferencia?'<s>'+money(p.antes_transferencia)+'</s>':'')+'<b>'+money(p.precio_transferencia)+'</b><span class="pp-n">'+d+'% OFF</span></p>'
         +'<p class="pp-f"><span class="pp-l">'+n+' cuotas sin interés de</span>'+(p.antes_tarjeta>p.precio_tarjeta?'<s>'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b><span class="pp-n">(total '+money(p.precio_tarjeta)+')</span></p></div>'
