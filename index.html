@@ -578,6 +578,7 @@ h3{font-weight:600}
 .pp-cu b{font-size:1.2rem;font-weight:700}
 .pp-tot{font-size:.78rem;color:#9aa08c}
 .pp-final{margin:6px 0 6px!important;font-size:min(.95rem,3.95vw);color:var(--ink);white-space:nowrap}   /* envío gratis bien visible (15/12/2026): el precio ya lo incluye, ayuda al que compara con tiendas que lo cobran aparte */
+.pp-final .andreani-a{width:30px;height:auto;margin:0 6px 0 2px;vertical-align:-4px}
 .pp-eg{display:inline-block;background:#2E7D32;color:#fff;font-weight:800;letter-spacing:.03em;border-radius:6px;padding:3px 8px;margin-right:4px}
 .p-tr{margin:2px 0 0;font-size:1rem}
 .p-tr b{color:var(--ok);font-size:1.25rem;font-weight:700}
@@ -1207,7 +1208,7 @@ function pintarProducto(){
     +(n>1&&p.precio_transferencia<p.precio_tarjeta
       ?'<div class="pp">'+(p.antes_transferencia>p.precio_transferencia?'<p class="pp-antes"><s>'+money(p.antes_transferencia)+'</s></p>':'')
         +'<p class="pp-main"><b>'+money(p.precio_transferencia)+'</b> <span>por transferencia</span></p>'
-        +'<p class="pp-final"><span class="pp-eg">🚚 ENVÍO GRATIS</span> a todo el país</p>'
+        +'<p class="pp-final"><span class="pp-eg">🚚 ENVÍO GRATIS</span>'+ANDREANI_LOGO+'a todo el país</p>'
         +'<p class="pp-cu">o '+n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b></p>'
         +'<p class="pp-tot">(total con tarjeta '+money(p.precio_tarjeta)+')</p></div>'
       :'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de '+(p.antes_tarjeta>p.precio_tarjeta?'<s class="p-antes">'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b>'+' <span class="p-tot">(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'+(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b>'+(p.antes_transferencia>p.precio_transferencia?' <s class="p-antes2">'+money(p.antes_transferencia)+'</s>':'')+' por transferencia<span class="off">'+d+'% OFF</span></p>':''))
@@ -1216,7 +1217,7 @@ function pintarProducto(){
     +(sin?'<p class="p-stock">Sin stock por el momento. Dejanos tu mail y te avisamos cuando vuelva.</p>':(p.disponible<=5?'<p class="p-stock">'+(p.disponible===1?'¡Queda la última!':'Últimas '+p.disponible+' unidades')+'</p>':''))
     +'<button class="btn btn-main p-buy" id="pBuy" data-addp="'+p.id+'">'+(sin?'Avisame cuando vuelva':'Comprar')+'</button>'
     +'<p class="p-mp">Tarjeta de crédito o débito con Mercado Pago, o transferencia.</p>'
-    +'<div class="p-env">'+ANDREANI_LOGO+'<span>🚚 <b>Envío gratis</b> a todo el país'+(C.valor_envio?' · te ahorrás '+money(C.valor_envio):'')+(sin?'':'<small>'+llegaTxt()+'</small>')+'</span></div>'
+    +(sin?'':'<div class="p-env">📅 <span>'+llegaTxt()+'</span></div>')   /* sin "te ahorrás $X" (15/12/2026, pedido del dueño): el envío gratis va con el logo de Andreani al lado del precio */
     +'<ul class="p-trust"><li><span>🔒</span><span><b>Compra protegida</b><small>Pagás con Mercado Pago o por transferencia.</small></span></li>'
     +'<li><span>🛡️</span><span><b>Garantía de fábrica</b><small>Si falla por la confección, la reparamos o la cambiamos. <a href="#garantia">Condiciones</a></small></span></li>'
     +'<li><span>↩️</span><span><b>10 días para arrepentirte</b><small>Desde que la recibís.</small></span></li>'
