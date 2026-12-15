@@ -1207,7 +1207,7 @@ function pintarProducto(){
     +(n>1&&p.precio_transferencia<p.precio_tarjeta
       ?'<div class="pp">'+(p.antes_transferencia>p.precio_transferencia?'<p class="pp-antes"><s>'+money(p.antes_transferencia)+'</s></p>':'')
         +'<p class="pp-main"><b>'+money(p.precio_transferencia)+'</b> <span>por transferencia</span></p>'
-        +'<p class="pp-final"><span class="pp-eg">🚚 ENVÍO GRATIS</span> a todo el país · <b>precio final</b></p>'
+        +'<p class="pp-final"><span class="pp-eg">🚚 ENVÍO GRATIS</span> a todo el país</p>'
         +'<p class="pp-cu">o '+n+' cuotas sin interés de <b>'+money(p.precio_tarjeta/n)+'</b></p>'
         +'<p class="pp-tot">(total con tarjeta '+money(p.precio_tarjeta)+')</p></div>'
       :'<p class="p-cuo">'+(n>1?n+' cuotas sin interés de '+(p.antes_tarjeta>p.precio_tarjeta?'<s class="p-antes">'+money(p.antes_tarjeta/n)+'</s>':'')+'<b>'+money(p.precio_tarjeta/n)+'</b>'+' <span class="p-tot">(total '+money(p.precio_tarjeta)+')</span>':'<b>'+money(p.precio_tarjeta)+'</b> <span>con tarjeta</span>')+'</p>'+(p.precio_transferencia<p.precio_tarjeta?'<p class="p-tr">o <b>'+money(p.precio_transferencia)+'</b>'+(p.antes_transferencia>p.precio_transferencia?' <s class="p-antes2">'+money(p.antes_transferencia)+'</s>':'')+' por transferencia<span class="off">'+d+'% OFF</span></p>':''))
