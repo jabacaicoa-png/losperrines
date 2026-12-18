@@ -101,7 +101,7 @@ var CONFIG_DEF = [
   ['ga_property_id','','Número de la propiedad de Google Analytics (solo números, no el G-...), para el Tablero.'],
   ['meta_test_code','','Código de "Probar eventos" de Meta (ej. TEST12345). Solo mientras probás; después dejalo vacío.']
 ];
-var SISTEMA_VERSION = '14/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
+var SISTEMA_VERSION = '18/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
 var REPO_GH = 'jabacaicoa-png/losperrines';   // de acá se baja la versión nueva (repositorio público, rama main)
 var VENDIDO = ['pagado','exportado','despachado','entregado'];
 var RESERVA = ['reserva','pendiente_mp'];
@@ -270,6 +270,7 @@ function cfg() {
 function num(v) { var x = Number(String(v).replace(/[^\d.\-]/g, '')); return isFinite(x) ? x : 0; }
 function pedido(id) { var p = filas(H.pedidos).filter(function (x) { return x.id === id; })[0]; if (!p) throw new Error('No existe el pedido ' + id); return p; }
 function ahora() { return new Date(); }
+function fechaTxt(v) { return v instanceof Date ? fmtFecha(v) : String(v || ''); }   // fechas de la planilla en dd/mm/aaaa (18/12/2026: salían en inglés)
 function fmtFecha(d) { return d ? Utilities.formatDate(new Date(d), TZ, 'dd/MM/yyyy HH:mm') : ''; }
 function plata(v) { return '$' + Math.round(num(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
@@ -2017,7 +2018,7 @@ function datosRecuperacion() {
     var fecha = x.actualizado || x.fecha, ts = new Date(fecha).getTime() || 0;
     incluir(em, {email:em, nombre:String(x.nombre||''), apellido:String(x.apellido||''), cel:String(x.cel||''),
       origen:'Carrito sin confirmar', items:textoItems({items:x.items,cantidad:1},c), fecha:fmtFecha(fecha),
-      _ts:ts, recordatorio:String(x.recordatorio||''), segundo:String(x.segundo||''), pedido:''});
+      _ts:ts, recordatorio:fechaTxt(x.recordatorio), segundo:fechaTxt(x.segundo), pedido:''});
   });
   ps.forEach(function (p) {
     if (!p.recordatorio || ['reserva','pendiente_mp','vencido'].indexOf(p.estado) < 0) return;
@@ -2027,7 +2028,7 @@ function datosRecuperacion() {
       cel:String((p.cel_cod||'')+' '+(p.cel_num||'')).trim(),
       origen:p.pago === 'tarjeta' ? 'Tarjeta sin pagar' : 'Transferencia sin pagar',
       items:textoItems(p,c), fecha:fmtFecha(fecha), _ts:ts,
-      recordatorio:String(p.recordatorio||''), segundo:String(carrito && carrito.segundo || ''), pedido:String(p.id)});
+      recordatorio:fechaTxt(p.recordatorio), segundo:fechaTxt(carrito && carrito.segundo), pedido:String(p.id)});
   });
   return {porEmail:porEmail, carritos:cs, pedidos:ps, compraron:compraron};
 }
