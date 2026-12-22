@@ -142,11 +142,12 @@ dialog.drawer::backdrop{background:rgba(20,24,14,.5)}
 .line .thumb{width:64px;height:64px;border-radius:12px;background:var(--olive);flex:none;display:grid;place-items:center}
 .line .info{flex:1}
 .line .info b{display:block}
+.line .info small{display:block}
 .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px}
 .qty button{background:none;border:0;width:34px;height:34px;font-size:1.2rem;cursor:pointer;color:var(--ink)}
 .qty span{min-width:22px;text-align:center;font-weight:700}
 .totals{padding:14px 0}
-.totals .r{display:flex;justify-content:space-between;padding:4px 0}
+.totals .r{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 .totals .r.big{font-size:1.15rem;font-weight:800}
 .f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:.9rem;font-weight:600;color:var(--muted)}
 .f input,.f select{font:500 1rem "Bricolage Grotesque",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
@@ -1353,15 +1354,15 @@ function render(){
       dFoot.innerHTML=PRODS().filter(function(p){return p.disponible>0;}).map(function(p){return '<button class="btn btn-main" style="width:100%;margin-bottom:8px" data-addp="'+p.id+'">Agregar '+esc(p.nombre)+'</button>';}).join(""); return; }
     var lines=PRODS().filter(function(p){return Q[p.id]>0;}).map(function(p){
       return '<div class="line"><div class="thumb"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect x="'+(p.id==="individual"?13:6)+'" y="8" width="'+(p.id==="individual"?14:28)+'" height="24" rx="4" fill="#D9E15A"/></svg></div>'
-        +'<div class="info"><b>'+esc(p.nombre)+'</b><small>'+money(p.precio_tarjeta)+' · transferencia '+money(p.precio_transferencia)+'</small></div>'
+        +'<div class="info"><b>'+esc(p.nombre)+'</b><small><span style="color:var(--ok);font-weight:700">'+money(p.precio_transferencia)+'</span> por transferencia</small><small>o '+C.cuotas+' cuotas de '+money(p.precio_tarjeta/C.cuotas)+'</small></div>'
         +'<div class="qty"><button data-q="-1" data-id="'+p.id+'" aria-label="Quitar uno">−</button><span>'+Q[p.id]+'</span><button data-q="1" data-id="'+p.id+'" aria-label="Agregar uno">+</button></div></div>';
     }).join("");
     var otros=PRODS().filter(function(p){return !Q[p.id]&&p.disponible>0;});
     dBody.innerHTML=lines
       +(otros.length?'<p style="margin:4px 0 10px">'+otros.map(function(p){return '<button class="linkbtn" data-addp="'+p.id+'">+ Sumar '+esc(p.nombre)+'</button>';}).join(" · ")+'</p>':'')
-      +'<div class="totals"><div class="r big"><span>Total</span><span>'+money(sumT())+'</span></div>'
-      +'<div class="r"><span>Por transferencia</span><span style="color:var(--ok);font-weight:700">'+money(sumX())+'</span></div>'
-      +'<div class="r"><span>Hasta '+C.cuotas+' cuotas sin interés</span><span>'+C.cuotas+' × '+money(sumT()/C.cuotas)+'</span></div>'
+      /* 22/12/2026, pedido del dueño: el "Total" grande era el de tarjeta y confundía; ahora el grande es el de transferencia */
+      +'<div class="totals"><div class="r big"><span>Total por transferencia</span><span style="color:var(--ok)">'+money(sumX())+'</span></div>'
+      +'<div class="r"><span>Con tarjeta, '+C.cuotas+' cuotas sin interés</span><span style="white-space:nowrap">'+C.cuotas+' × '+money(sumT()/C.cuotas)+'<small style="display:block;text-align:right;color:var(--muted);font-size:.78rem">total '+money(sumT())+'</small></span></div>'
       +'<div class="r"><span>Envío</span><span>'+(C.valor_envio?'<span class="tachado">'+money(C.valor_envio)+'</span>':'')+'<span class="gratis">GRATIS</span></span></div>'
       +'<div class="r"><span>🚚 '+llegaTxt()+'</span><span>por Andreani</span></div></div>'
       /* 26/11/2026, pedido del dueño: el que duda en el carrito puede preguntar en vez de irse */
