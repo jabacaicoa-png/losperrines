@@ -150,7 +150,7 @@ dialog.drawer::backdrop{background:rgba(20,24,14,.5)}
 .totals .r.big{font-size:1.15rem;font-weight:800}
 .f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:.9rem;font-weight:600;color:var(--muted)}
 .f input,.f select{font:500 1rem "Bricolage Grotesque",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
-.f input:invalid:not(:placeholder-shown){border-color:#C2553F}
+.f input:user-invalid{border-color:#C2553F}   /* solo después de tocar el campo (22/12/2026: antes el formulario abría todo en rojo) */
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 fieldset{border:0;padding:0;margin:6px 0 14px}
 legend{font-weight:800;font-size:1.05rem;margin-bottom:8px;padding:0}
@@ -184,6 +184,12 @@ legend{font-weight:800;font-size:1.05rem;margin-bottom:8px;padding:0}
 .tachado{color:var(--muted);text-decoration:line-through;font-weight:500;margin-right:6px}
 .gratis{color:var(--ok);font-weight:800}
 .cupon{margin:4px 0 6px}
+.ckres{border:1.5px solid var(--olive);background:color-mix(in srgb, var(--olive) 7%, transparent);border-radius:14px;padding:12px 14px;margin:0 0 16px;display:flex;flex-direction:column;gap:2px;font-size:.88rem;color:var(--muted)}
+.ckres b{font-size:1.35rem;color:var(--ink);line-height:1.2}.ckres b small{font-size:.8rem;font-weight:600;color:var(--ok)}
+.ckres-it{font-weight:600;color:var(--ink)}.ckres-env{color:var(--ok);font-weight:600}
+.ckmas{margin:0 0 12px;display:block;width:100%;min-width:0}.ckmas .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ckmas input{min-width:0;box-sizing:border-box}.ckmas summary{cursor:pointer;color:var(--olive);font-weight:600;font-size:.9rem;padding:4px 0 10px;list-style:none}
+.ckmas summary::-webkit-details-marker{display:none}
+.ckconf{font-size:.78rem;color:var(--muted);text-align:center;margin:0 0 8px;line-height:1.4}
 .cupon-row{display:flex;gap:8px;margin-top:4px}
 .cupon-row input{flex:1;text-transform:uppercase}
 .modelo .m-foto[data-gal],.m-slide{cursor:pointer}
@@ -1365,18 +1371,21 @@ function render(){
     var g=store("lp_datos")||{};
     dTitle.textContent="Tus datos";
     dBody.innerHTML='<form id="f" novalidate autocomplete="on">'
+      +'<div class="ckres" id="ckRes">'+ckResumen(sumX(),sumT())+'</div>'
+      +'<label class="f">Email<input name="email" type="email" required autocomplete="email" value="'+esc(g.email)+'"></label>'
+      +'<div class="g2" style="grid-template-columns:1fr 2fr"><label class="f">Cód. área<input name="cel_cod" required inputmode="numeric" maxlength="5" placeholder="11" value="'+esc(g.cel_cod)+'"></label><label class="f">Celular<input name="cel_num" required inputmode="numeric" maxlength="9" placeholder="23456789" value="'+esc(g.cel_num)+'"></label></div>'
+      +'<p class="hint">Sin 0 ni 15. Ej: 11 23456789. Te escribimos solo por tu pedido (y un único recordatorio si no lo terminás).</p>'
       +'<div class="g2"><label class="f">Nombre<input name="nombre" required autocomplete="given-name" value="'+esc(g.nombre)+'"></label><label class="f">Apellido<input name="apellido" required autocomplete="family-name" value="'+esc(g.apellido)+'"></label></div>'
-      +'<div class="g2"><label class="f">DNI<input name="dni" required inputmode="numeric" maxlength="10" value="'+esc(g.dni)+'"></label><label class="f">Email<input name="email" type="email" required autocomplete="email" value="'+esc(g.email)+'"></label></div>'
-      +'<div class="g2" style="grid-template-columns:1fr 2fr"><label class="f">Cód. área<input name="cel_cod" required inputmode="numeric" maxlength="5" placeholder="266" value="'+esc(g.cel_cod)+'"></label><label class="f">Celular<input name="cel_num" required inputmode="numeric" maxlength="9" placeholder="4123456" value="'+esc(g.cel_num)+'"></label></div>'
-      +'<p class="hint">Sin 0 ni 15. Ej: 266 4123456.</p>'
-      +'<p class="hint">Si no terminás tu compra, te mandamos un único recordatorio al mail. Podés darte de baja cuando quieras.</p>'
+      +'<label class="f">DNI<input name="dni" required inputmode="numeric" maxlength="10" value="'+esc(g.dni)+'"></label>'
+      +'<p class="hint">Lo pide Andreani para entregarte el paquete.</p>'
       +'<div class="g2" style="grid-template-columns:1fr 2fr"><label class="f">Código postal<input name="cp" inputmode="numeric" maxlength="4" autocomplete="postal-code" value="'+esc(g.cp)+'"></label><label class="f">Localidad<select name="prov_loc_cp"><option value="">Poné tu código postal</option></select></label></div>'
       +'<fieldset><legend>Envío '+(C.valor_envio?'<span class="tachado">'+money(C.valor_envio)+'</span>':'')+'<span class="gratis">GRATIS</span> por Andreani</legend>'
       +'<label class="pay"><input type="radio" name="entrega" value="domicilio" '+(g.entrega!=="sucursal"?"checked":"")+'><span><b>A domicilio</b><small>Te lo llevan a tu casa</small></span></label>'
       +'<label class="pay"><input type="radio" name="entrega" value="sucursal" '+(g.entrega==="sucursal"?"checked":"")+'><span><b>Retiro en sucursal Andreani</b><small>Lo retirás en la sucursal que elijas</small></span></label></fieldset>'
       +'<div id="domicilio"><div class="g2" style="grid-template-columns:2fr 1fr"><label class="f">Calle<input name="calle" autocomplete="address-line1" value="'+esc(g.calle)+'"></label><label class="f">Número<input name="numero" inputmode="numeric" value="'+esc(g.numero)+'"></label></div>'
+      +'<details class="ckmas"'+(g.piso||g.depto||g.observaciones?' open':'')+'><summary>+ Piso, depto o indicaciones (opcional)</summary>'
       +'<div class="g2"><label class="f">Piso<input name="piso" value="'+esc(g.piso)+'"></label><label class="f">Depto<input name="depto" value="'+esc(g.depto)+'"></label></div>'
-      +'<label class="f">Indicaciones para la entrega (opcional)<input name="observaciones" maxlength="200" placeholder="Ej: timbre B, casa con rejas verdes" value="'+esc(g.observaciones)+'"></label></div>'
+      +'<label class="f">Indicaciones para la entrega<input name="observaciones" maxlength="200" placeholder="Ej: timbre B, casa con rejas verdes" value="'+esc(g.observaciones)+'"></label></details></div>'
       +'<div id="sucursal" hidden><input type="hidden" name="sucursal" value="'+esc(g.sucursal)+'"><div id="sucMap" class="sucmap" hidden></div><div id="sucList" class="suclist"><p class="hint">Poné tu código postal y elegí tu localidad para ver las sucursales más cercanas.</p></div></div>'
       +'<fieldset><legend>Forma de pago</legend>'
       +'<label class="pay"><input type="radio" name="pago" value="tarjeta" checked><span><b>Tarjeta: <span id="lblTarj">'+money(sumT())+'</span></b><small id="lblTarjC">1 pago o hasta '+C.cuotas+' cuotas sin interés de '+money(sumT()/C.cuotas)+', con Mercado Pago.</small></span></label>'
@@ -1384,7 +1393,7 @@ function render(){
       +'</fieldset>'
       +'<div class="cupon"><label class="f">¿Tenés un código de descuento?<span class="cupon-row"><input name="cupon_in" placeholder="Código" autocapitalize="characters" autocomplete="off" value="'+esc(CUPON?CUPON.codigo:CUPON_URL)+'"><button type="button" class="btn btn-ghost" data-cupon>Aplicar</button></span></label><p class="hint" id="cuponMsg"></p></div>'
       +'<p class="err" id="err" role="alert"></p></form>';
-    dFoot.innerHTML='<div class="g2"><button class="btn btn-ghost" data-go="cart">Volver</button><button class="btn btn-main" id="pagarBtn" data-pagar>Confirmar compra</button></div>';
+    dFoot.innerHTML='<p class="ckconf">🔒 Tarjeta por Mercado Pago · ↩️ 10 días para arrepentirte · 📦 Envío con seguimiento</p><div class="g2"><button class="btn btn-ghost" data-go="cart">Volver</button><button class="btn btn-main" id="pagarBtn" data-pagar>Confirmar compra</button></div>';
     entregaToggle(); if(g.cp) buscarCP(g.cp, g.prov_loc_cp);
     if(CUPON) pintarCupon(); else if(CUPON_URL) aplicarCupon();
   } else if(step==="ok"){
@@ -1473,11 +1482,16 @@ var PROMO_AUTO="", CUPON=null, CUPON_URL=(new URLSearchParams(location.search).g
 function pagoSel(){ var r=$('#f [name="pago"]:checked'); return r?r.value:"tarjeta"; }
 function descTarj(){ /* con tarjeta el descuento va funda por funda (igual que crearPedido en Codigo.gs) */
   var d=0; PRODS().forEach(function(p){ var q=Q[p.id]||0; d+=(CUPON.monto>0?Math.min(p.precio_tarjeta,CUPON.monto):Math.round(p.precio_tarjeta*CUPON.pct/100))*q; }); return d; }
+function ckResumen(x,t){   /* resumen arriba de "Tus datos" (22/12/2026): lo que vas a pagar antes de llenar nada */
+  var its=PRODS().filter(function(p){return Q[p.id]>0;}).map(function(p){return esc(p.nombre)+(Q[p.id]>1?' × '+Q[p.id]:'');}).join(' + ');
+  return '<span class="ckres-it">'+its+'</span><b>'+money(x)+' <small>por transferencia</small></b><span>o '+C.cuotas+' cuotas sin interés de '+money(t/C.cuotas)+' con tarjeta</span><span class="ckres-env">🚚 Envío gratis a todo el país</span>';
+}
 function pintarCupon(){
   var msg=$("#cuponMsg"), lbl=$("#lblTransf"), lt=$("#lblTarj"), lc=$("#lblTarjC"); if(!msg||!lbl) return;
   var tarjOk=CUPON&&CUPON.tarjeta, tT=sumT()-(tarjOk?descTarj():0);
   if(lt) lt.innerHTML=tarjOk?'<s style="opacity:.6;font-weight:600">'+money(sumT())+'</s> '+money(tT):money(sumT());
   if(lc) lc.textContent='1 pago o hasta '+C.cuotas+' cuotas sin interés de '+money(tT/C.cuotas)+', con Mercado Pago.';
+  var rs=$("#ckRes"); if(rs) rs.innerHTML=ckResumen(CUPON?sumX()-(CUPON.monto>0?Math.min(sumX(),CUPON.monto*Math.max(1,PRODS().reduce(function(a,p){return a+(Q[p.id]||0);},0))):Math.round(sumX()*CUPON.pct/100)):sumX(), tT);
   if(!CUPON){ lbl.innerHTML=money(sumX()); msg.textContent=""; return; }
   var uni=PRODS().reduce(function(a,p){return a+(Q[p.id]||0);},0);
   var desc=CUPON.monto>0?Math.min(sumX(),CUPON.monto*Math.max(1,uni)):Math.round(sumX()*CUPON.pct/100), conDesc=sumX()-desc;   /* monto fijo por funda o porcentaje (igual que descuentoCupon en Codigo.gs) */
