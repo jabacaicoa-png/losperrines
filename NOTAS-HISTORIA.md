@@ -275,6 +275,6 @@ El dueño puede exportar sus datos del taller (sin datos de clientes) con el bot
 - Anuncio para Buenos Aires: primero pensado a WhatsApp (se armaron videos con placa de WhatsApp); el dueño prefirió **web directo** ("no quiero hablar, quiero que la web deje resuelto todo"). Video final: el suyo de 40 s con subtítulos y tema libre ("vídeo 18-12 rock"; La Grange se sacó por derechos de autor) + placa "Comprala en losperrines.com.ar". Campaña publicada el 19/12 tras varios cuelgues de la app (la causa era la identidad sin Instagram).
 - Análisis por provincia (Tablero 30 días): AMBA ~56% de las visitas con provincia; Córdoba y Santa Fe siguen.
 - Embudo: el anuncio engancha (2,2% de toques) pero la web no cierra; se mejoraron carrito y formulario (22/12). El formulario abría con los campos en rojo (`:invalid:not(:placeholder-shown)` en inputs sin placeholder): corregido con `:user-invalid`.
-- WhatsApp conectado a Meta Business Suite el 18/12 → notificaciones dobles (apagadas) y luego sin "ver una vez"; desconectado en parte el 22/12 (ver CLAUDE.md).
+- WhatsApp conectado a Meta Business Suite el 18/12 → notificaciones dobles (apagadas) y luego sin "ver una vez"; desconectado del todo el 22/12 desde el celu (Ajustes → Cuenta → Plataforma de empresa) y "ver una vez" volvió.
 - Bies: compras en Huitral y Punto Base; receta doble 5 m de bies. Insumo Cire unificado.
 - Panel/sistema: fecha del mail automático en Recuperar ventas en dd/mm (`fechaTxt`, sistema 18/12/2026 · 1).
