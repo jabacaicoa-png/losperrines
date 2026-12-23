@@ -1389,8 +1389,9 @@ function render(){
       +'<label class="f">Indicaciones para la entrega<input name="observaciones" maxlength="200" placeholder="Ej: timbre B, casa con rejas verdes" value="'+esc(g.observaciones)+'"></label></details></div>'
       +'<div id="sucursal" hidden><input type="hidden" name="sucursal" value="'+esc(g.sucursal)+'"><div id="sucMap" class="sucmap" hidden></div><div id="sucList" class="suclist"><p class="hint">Poné tu código postal y elegí tu localidad para ver las sucursales más cercanas.</p></div></div>'
       +'<fieldset><legend>Forma de pago</legend>'
-      +'<label class="pay"><input type="radio" name="pago" value="tarjeta" checked><span><b>Tarjeta: <span id="lblTarj">'+money(sumT())+'</span></b><small id="lblTarjC">1 pago o hasta '+C.cuotas+' cuotas sin interés de '+money(sumT()/C.cuotas)+', con Mercado Pago.</small></span></label>'
-      +'<label class="pay"><input type="radio" name="pago" value="transferencia"><span><b>Transferencia: <span id="lblTransf">'+money(sumX())+'</span></b><small>Con descuento. Te pasamos los datos al confirmar.</small></span></label>'
+      /* 22/12/2026: ninguna viene marcada, el cliente elige (con la tarjeta marcada de fábrica se podía pagar de más con débito sin darse cuenta) */
+      +'<label class="pay"><input type="radio" name="pago" value="transferencia"><span><b>Transferencia: <span id="lblTransf">'+money(sumX())+'</span></b><small>El precio más bajo. Te pasamos los datos al confirmar.</small></span></label>'
+      +'<label class="pay"><input type="radio" name="pago" value="tarjeta"><span><b>Tarjeta de crédito o débito: <span id="lblTarj">'+money(sumT())+'</span></b><small id="lblTarjC">'+txtTarj(sumT())+'</small></span></label>'
       +'</fieldset>'
       +'<div class="cupon"><label class="f">¿Tenés un código de descuento?<span class="cupon-row"><input name="cupon_in" placeholder="Código" autocapitalize="characters" autocomplete="off" value="'+esc(CUPON?CUPON.codigo:CUPON_URL)+'"><button type="button" class="btn btn-ghost" data-cupon>Aplicar</button></span></label><p class="hint" id="cuponMsg"></p></div>'
       +'<p class="err" id="err" role="alert"></p></form>';
@@ -1480,6 +1481,7 @@ function buscarCP(cp,pre){
   }).catch(function(){ sel.innerHTML='<option value="">No pudimos cargar las localidades</option>'; });
 }
 var PROMO_AUTO="", CUPON=null, CUPON_URL=(new URLSearchParams(location.search).get("cupon")||"").toUpperCase(), carritoT=null, carritoUlt="";
+function txtTarj(t){ return (C.cuotas>1?'Hasta '+C.cuotas+' cuotas sin interés de '+money(t/C.cuotas)+' con crédito, o 1 pago':'1 pago')+'. Con Mercado Pago.'; }
 function pagoSel(){ var r=$('#f [name="pago"]:checked'); return r?r.value:"tarjeta"; }
 function descTarj(){ /* con tarjeta el descuento va funda por funda (igual que crearPedido en Codigo.gs) */
   var d=0; PRODS().forEach(function(p){ var q=Q[p.id]||0; d+=(CUPON.monto>0?Math.min(p.precio_tarjeta,CUPON.monto):Math.round(p.precio_tarjeta*CUPON.pct/100))*q; }); return d; }
@@ -1491,7 +1493,7 @@ function pintarCupon(){
   var msg=$("#cuponMsg"), lbl=$("#lblTransf"), lt=$("#lblTarj"), lc=$("#lblTarjC"); if(!msg||!lbl) return;
   var tarjOk=CUPON&&CUPON.tarjeta, tT=sumT()-(tarjOk?descTarj():0);
   if(lt) lt.innerHTML=tarjOk?'<s style="opacity:.6;font-weight:600">'+money(sumT())+'</s> '+money(tT):money(sumT());
-  if(lc) lc.textContent='1 pago o hasta '+C.cuotas+' cuotas sin interés de '+money(tT/C.cuotas)+', con Mercado Pago.';
+  if(lc) lc.textContent=txtTarj(tT);
   var rs=$("#ckRes"); if(rs) rs.innerHTML=ckResumen(CUPON?sumX()-(CUPON.monto>0?Math.min(sumX(),CUPON.monto*Math.max(1,PRODS().reduce(function(a,p){return a+(Q[p.id]||0);},0))):Math.round(sumX()*CUPON.pct/100)):sumX(), tT);
   if(!CUPON){ lbl.innerHTML=money(sumX()); msg.textContent=""; return; }
   var uni=PRODS().reduce(function(a,p){return a+(Q[p.id]||0);},0);
@@ -1528,10 +1530,13 @@ function leerForm(){
   if(d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) bad.push("email");
   if(d.dni && d.dni.replace(/\D/g,"").length<7) bad.push("dni");
   if(d.entrega==="sucursal" && d.sucursal && RET && !RET.some(function(x){return x.n===d.sucursal;})) bad.push("sucursal");
+  if(!d.pago) bad.push("pago");
+  $$(".pay",f).forEach(function(el){el.style.borderColor="";});
   if(bad.length){
+    if(!d.pago) $$('[name="pago"]',f).forEach(function(el){el.closest(".pay").style.borderColor="#C2553F";});
     bad.forEach(function(k){ var el=f.querySelector('[name="'+k+'"]'); if(el) el.style.borderColor="#C2553F"; });
-    err.textContent=bad.indexOf("sucursal")>=0?"Elegí la sucursal donde vas a retirar.":"Revisá los datos marcados.";
-    var first=f.querySelector('[name="'+bad[0]+'"]'); if(first) first.focus(); return null;
+    err.textContent=bad.indexOf("sucursal")>=0?"Elegí la sucursal donde vas a retirar.":bad[0]==="pago"?"Elegí cómo querés pagar: transferencia o tarjeta.":"Revisá los datos marcados.";
+    var first=f.querySelector('[name="'+bad[0]+'"]'); if(first) first.focus(); if(bad[0]==="pago") err.scrollIntoView({block:"end"}); return null;
   }
   err.textContent=""; return d;
 }
