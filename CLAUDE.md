@@ -96,7 +96,15 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 - **Cuándo llega:** 2 a 4 días hábiles desde el día siguiente, corte 17 h, sin fines de semana ni `FERIADOS` (en `index.html`; **agregar los de 2027** cuando salgan).
 - **Versión anterior guardada:** commit `ea69f72` (tarjetas de precio; descripta en NOTAS-HISTORIA.md). Si pide volver: `git checkout ea69f72 -- index.html`, probar y publicar (no rehacerla).
 
-## Estado y pendientes (al 22/12/2026; actualizar al cerrar cada tema)
+## Estado y pendientes (al 25/12/2026; actualizar al cerrar cada tema)
+
+**Lo próximo (chat del 22 al 25/12, cerrado):**
+1. **Lun 28/12, 10 h, desde la compu:** verificación de identidad de Google Ads (vence 10/01; como persona, con DNI), decidir si se extiende esa campaña (termina 30/12) y cargar los gastos de Meta y Google con el resumen de la tarjeta en pesos.
+2. **Que confirme** en su celu que en "Forma de pago" no viene nada marcado (desde la nube no se pudo ver la web).
+3. Foto y opinión del cliente del 22/12 cuando le llegue la funda; costo real de 3 cuotas en Mercado Pago.
+4. Ofrecido, sin decidir: que panel y mail digan débito / crédito y cuotas; chat de atención en la web (enero, si suben las visitas).
+- **Exportar a Andreani:** no está en el menú; Hoy → Preparar → tildar → "Marcar como preparados" → en Etiquetar aparece "Exportar planilla para Andreani".
+- **Para cuidar el contexto:** las búsquedas de Gmail y la planilla entera ocupan mucho; pedir pocos resultados y rangos chicos.
 
 **Para retomar (chat del 15 al 22/12) — lo más nuevo primero:**
 - **PRIMERA VENTA REAL CON TARJETA POR LA WEB (22/12, 21:45):** 1 doble en promo, a Prov. de Buenos Aires, pagada con **débito** (pedido LP-261222-001). Cobro, webhook, mails y registro de Mercado Pago **probados y andando**; las 3 cuotas sin interés aparecen bien en el checkout. Meta se la atribuye a "Promo diciembre". Despachada el 23/12. **Falta:** pedir foto y opinión cuando le llegue. La comisión con débito es bastante menor al 20% cargado: no cambiarlo hasta ver el costo de 3 cuotas (Mercado Pago → Tu negocio → Costos).
