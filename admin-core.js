@@ -338,6 +338,14 @@ function waRecuperar(x){
   return "https://wa.me/"+tel+"?text="+encodeURIComponent(txt);
 }
 function descTxt(c){ return +c.monto>0 ? money(c.monto)+' por funda' : c.porcentaje+'% off'; }   /* código con monto fijo o con % */
+/* Fecha corta para la lista (23/12 03:04). Entiende dd/mm/aaaa hh:mm y también la que Google manda en inglés ("Wed Dec 23 2026 03:04:00 GMT-0300…"). */
+function fechaCorta(v){
+  var t=String(v||""), m=t.match(/^(\d{1,2})\/(\d{1,2})\/\d{4}(?: (\d{1,2}:\d{2}))?/);
+  if(m) return m[1]+"/"+m[2]+(m[3]?" "+m[3]:"");
+  m=t.match(/^\w{3} (\w{3}) (\d{1,2}) \d{4} (\d{2}:\d{2})/);
+  var i=m?"JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]):-1;
+  return i<0?t:m[2]+"/"+("0"+(i/3+1)).slice(-2)+" "+m[3];
+}
 function vRecuperar(){
   if(!RC){ cargarRecuperar(); return '<div class="ph"><div><h2>Recuperar ventas</h2></div></div><p class="muted"><span class="spinner"></span> Cargando…</p>'; }
   var st=RC.stats||{}, L=RC.lista||[], cups=RC.cupones||[];
@@ -349,8 +357,8 @@ function vRecuperar(){
   h+='<div class="block"><h3>Clientes sin comprar</h3>';
   if(!L.length) h+='<p class="muted" style="margin:0">No hay nadie en la lista.</p>';
   else {
-    h+='<label class="check" style="margin-bottom:8px"><input type="checkbox" id="rcAll"'+(L.every(function(x){return RCsel[x.email];})?' checked':'')+'> Seleccionar todos</label><div class="tw"><table><thead><tr><th></th><th>Cliente</th><th>Qué dejó</th><th>Origen</th><th>Fecha</th><th>Mails</th><th></th></tr></thead><tbody>'
-      +L.map(function(x){ var wa=waRecuperar(x); return '<tr><td><input type="checkbox" class="rcChk" data-em="'+esc(x.email)+'"'+(RCsel[x.email]?' checked':'')+' aria-label="Elegir '+esc(x.email)+'"></td><td><b>'+esc((x.nombre+" "+x.apellido).trim()||"—")+'</b><br><small class="muted">'+esc(x.email)+(x.cel?' · '+esc(x.cel):'')+'</small></td><td>'+esc(x.items)+'</td><td>'+esc(x.origen)+'</td><td>'+esc(x.fecha)+'</td><td><small>'+(x.recordatorio?'1°: '+esc(x.recordatorio)+'<br>':'')+(x.segundo?'2°: '+esc(x.segundo):'')+(!x.recordatorio&&!x.segundo?'—':'')+'</small></td><td>'+(wa?'<a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':'')+'</td></tr>'; }).join("")
+    h+='<label class="check" style="margin-bottom:8px"><input type="checkbox" id="rcAll"'+(L.every(function(x){return RCsel[x.email];})?' checked':'')+'> Seleccionar todos</label><div class="tw"><table class="rct"><thead><tr><th></th><th>Cliente</th><th>Qué dejó</th><th>Origen</th><th>Fecha</th><th>Mails</th><th></th></tr></thead><tbody>'
+      +L.map(function(x){ var wa=waRecuperar(x); return '<tr><td><input type="checkbox" class="rcChk" data-em="'+esc(x.email)+'"'+(RCsel[x.email]?' checked':'')+' aria-label="Elegir '+esc(x.email)+'"></td><td><b>'+esc((x.nombre+" "+x.apellido).trim()||"—")+'</b><br><small class="muted">'+esc(x.email)+(x.cel?' · '+esc(x.cel):'')+'</small></td><td>'+esc(x.items)+'</td><td>'+esc(x.origen)+'</td><td>'+esc(fechaCorta(x.fecha))+'</td><td class="rcm"><small>'+(x.recordatorio?'<span>1° mail: '+esc(fechaCorta(x.recordatorio))+'</span>':'')+(x.segundo?'<span>2° mail: '+esc(fechaCorta(x.segundo))+'</span>':'')+(!x.recordatorio&&!x.segundo?'—':'')+'</small></td><td>'+(wa?'<a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':'')+'</td></tr>'; }).join("")
       +'</tbody></table></div>';
     var activos=cups.filter(function(c){return c.activo;});
     h+='<h3 style="margin-top:16px">Segundo mail promocional</h3>'

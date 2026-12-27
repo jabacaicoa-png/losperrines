@@ -189,6 +189,19 @@ tr.off td{opacity:.55}
 .pos{color:var(--ok);font-weight:700} .neg{color:var(--bad);font-weight:700}
 .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.info{background:var(--info-bg);color:var(--info)} .pill.mute{background:var(--field);color:var(--muted);border:1px solid var(--line)}
+/* Recuperar ventas: en el celular cada cliente es una ficha, sin correr la tabla al costado */
+.rct .rcm span{display:block;white-space:nowrap}
+@media(max-width:759px){
+  .rct,.rct tbody{display:block} .rct thead{display:none}
+  .rct tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rct td{padding:0;border:0;grid-column:2/-1;overflow-wrap:anywhere}
+  .rct td:nth-child(1){grid-column:1;grid-row:1}
+  .rct td:nth-child(2){grid-column:2;grid-row:1}
+  .rct td:nth-child(7){grid-column:3;grid-row:1}
+  .rct td:nth-child(4),.rct td:nth-child(5){color:var(--muted);font-size:.86rem}
+  .rct td:nth-child(4){grid-column:2} .rct td:nth-child(5){grid-column:3}
+  .rct .rcm small{display:flex;flex-wrap:wrap;column-gap:14px}
+}
 .note{border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:12px;background:var(--field);border:1px solid var(--line)}
 .note.bad{background:var(--bad-bg);border-color:transparent} .note.ok{background:var(--ok-bg);border-color:transparent} .note.warn{background:var(--warn-bg);border-color:transparent} .note.info{background:var(--info-bg);border-color:transparent}
 

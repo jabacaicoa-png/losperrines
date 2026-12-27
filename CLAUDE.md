@@ -103,6 +103,9 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 2. **Que confirme** en su celu que en "Forma de pago" no viene nada marcado (desde la nube no se pudo ver la web).
 3. Foto y opinión del cliente del 22/12 cuando le llegue la funda; costo real de 3 cuotas en Mercado Pago.
 4. Ofrecido, sin decidir: que panel y mail digan débito / crédito y cuotas; chat de atención en la web (enero, si suben las visitas).
+- **Panel 26/12 · 1:** Recuperar ventas en el celular se ve como fichas (`.rct`) y con fechas cortas (`fechaCorta()`).
+- **Seguimiento de Andreani automático (visto el 26/12): no se conecta.** La página no trae el estado: lo pide con una consulta cifrada. La vía es la conexión oficial (~200 envíos/mes). Ofrecido, sin respuesta: listar los envíos en camino con su link en el mail de las 20 h. `consulta_entrega_dias` queda en 8.
+- **Instagram:** plan de 4 reels con él hablando (27/12 agua, 30/12 promo, 2/1 vacaciones, 6/1 canasto vs funda común); falta que grabe. Los reels alcanzan ~130 personas y las placas ~23.
 - **Exportar a Andreani:** no está en el menú; Hoy → Preparar → tildar → "Marcar como preparados" → en Etiquetar aparece "Exportar planilla para Andreani".
 - **Para cuidar el contexto:** las búsquedas de Gmail y la planilla entera ocupan mucho; pedir pocos resultados y rangos chicos.
 
