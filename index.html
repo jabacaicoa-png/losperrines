@@ -615,6 +615,29 @@ h3{font-weight:600}
 .p-desc summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between}
 .p-desc summary::-webkit-details-marker{display:none}
 .p-desc summary::after{content:"+";color:var(--muted);font-weight:400}
+/* Canasto o funda común (28/12/2026) */
+.cvs{padding:30px 0;background:var(--field)}
+.cvs .wrap{max-width:760px}
+.cvs h2{margin:0 0 4px}.cvs .sub{margin:0 0 16px;font-size:1rem;line-height:1.4}
+.cv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cv .cv-b{border:2px solid var(--ok)}
+.cv img{display:block;width:100%;height:auto}
+.cv figcaption{padding:8px 10px 10px;line-height:1.3;font-size:.92rem;color:#1E2418}
+.cv figcaption b{display:block}.cv figcaption span{font-weight:600;font-size:.86rem;color:#A33A26}
+.cv .cv-b figcaption span{color:#2F7A3E}
+.cv-t{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:.94rem}
+.cv-t th,.cv-t td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.cv-t th[scope=row]{text-align:left;font-weight:600;padding-left:0;line-height:1.3}
+.cv-t th small{display:block;font-weight:400;color:var(--muted);font-size:.84rem}
+.cv-t thead th{font-size:.82rem;color:var(--muted);font-weight:600;width:84px}.cv-t thead th:first-child{width:auto}
+.cv-t thead th:last-child{color:var(--ok)}
+.cv-t i{font-style:normal;font-weight:800;font-size:1.15rem}.cv-t .si{color:var(--ok)}.cv-t .no{color:#B4432F}
+.cv-t em{font-style:normal;font-size:.8rem;color:var(--muted);line-height:1.2;display:block}
+.cv-n{margin:10px 0 14px;font-size:.8rem;color:var(--muted)}
+.cv-go{display:block;text-align:center}
+@media(min-width:900px){.cvs{padding:44px 0}.cvs .wrap{max-width:1080px;display:grid;grid-template-columns:1.15fr 1fr;column-gap:44px;align-items:start}
+ .cvs h2,.cvs .sub{grid-column:1/-1}.cv{grid-row:3/6;gap:16px}.cv-t{margin:0}.cv-go{justify-self:start;min-width:240px}}
 /* Cómo se coloca, paso a paso (11/12/2026, pedido del dueño: visible al bajar, como la web de referencia) */
 .coloca-sec .wrap{max-width:760px}
 .cpasos{list-style:none;margin:0;padding:0;display:grid;gap:34px}
@@ -717,6 +740,29 @@ h3{font-weight:600}
 <main id="inicio">
 <section id="producto" class="prod"><div class="wrap prod-g" id="prodBox"></div></section>
 
+<!-- canasto o funda común (28/12/2026): antes era una tabla debajo de "Cómo se coloca" y casi nadie llegaba -->
+<section id="canasto" class="cvs">
+  <div class="wrap">
+    <h2>¿Canasto o funda común?</h2>
+    <p class="sub">La diferencia está en los costados, justo donde tu perro apoya las patas contra la puerta.</p>
+    <div class="cv">
+      <figure class="cv-a"><img src="img/comp-comun.jpg" width="720" height="720" loading="lazy" alt="Dibujo de una funda común tipo hamaca: los costados quedan abiertos"><figcaption><b>Funda común</b><span>✕ Costados abiertos</span></figcaption></figure>
+      <figure class="cv-b"><img src="img/comp-canasto.jpg" width="720" height="720" loading="lazy" alt="Dibujo de la funda canasto Los Perrines: los costados quedan cerrados con cierre"><figcaption><b>Canasto Los Perrines</b><span>✓ Costados cerrados</span></figcaption></figure>
+    </div>
+    <table class="cv-t">
+      <thead><tr><th></th><th scope="col">Común</th><th scope="col">Canasto</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cubre asiento y respaldo</th><td><i class="si">✓</i></td><td><i class="si">✓</i></td></tr>
+        <tr><th scope="row">Tapa las dos puertas <small>de pelos, barro y uñas</small></th><td><i class="no">✕</i></td><td><i class="si">✓</i></td></tr>
+        <tr><th scope="row">Cierra los costados <small>con cierres en las 4 esquinas</small></th><td><i class="no">✕</i></td><td><i class="si">✓</i></td></tr>
+        <tr><th scope="row">Garantía de quien la fabrica <small>y te atiende por WhatsApp</small></th><td><em>Según el vendedor</em></td><td><i class="si">✓</i></td></tr>
+      </tbody>
+    </table>
+    <p class="cv-n">Comparada con la funda tipo hamaca más común, sin laterales.</p>
+    <a class="btn btn-main cv-go" href="#producto">Quiero el canasto</a>
+  </div>
+</section>
+
 <!-- cómo se coloca, paso a paso con imágenes 3D (11/12/2026) -->
 <section id="coloca" class="coloca-sec">
   <div class="wrap">
@@ -810,31 +856,6 @@ h3{font-weight:600}
   </div>
 </section>
 
-
-<section id="canasto" class="band">
-  <div class="wrap">
-    <h2>Por qué un canasto</h2>
-    <p class="sub">Se cierra por los cuatro lados: tu mascota viaja contenida, no se pasa adelante y el auto queda limpio.</p>
-    <div class="cmp ours">
-      <ul>
-        <li>Cubre el asiento, el respaldo y la parte de atrás de los asientos delanteros</li>
-        <li>Laterales en las puertas, cerrados con cierres en las cuatro esquinas</li>
-        <li>Para que tu mascota suba, abrís los cierres de un lado y el lateral baja</li>
-        <li>Acolchado, impermeable y terminado de los dos lados</li>
-      </ul>
-    </div>
-    <!-- comparación con la funda hamaca común que se vende en Mercado Libre (pedido del dueño, 15/11/2026): explica por qué cuesta más -->
-    <h3 class="fc-t">¿Por qué no una funda común?</h3>
-    <div class="fc" role="table" aria-label="Funda hamaca común comparada con Los Perrines">
-      <div class="fc-r fc-h" role="row"><span role="columnheader"></span><span role="columnheader">Funda hamaca común</span><span role="columnheader">Los Perrines</span></div>
-      <div class="fc-r" role="row"><span role="rowheader">Forma</span><span role="cell">Una lona abierta a los costados</span><span role="cell"><b>Canasto cerrado</b> por los cuatro lados</span></div>
-      <div class="fc-r" role="row"><span role="rowheader">Puertas</span><span role="cell">Quedan expuestas a uñas y barro</span><span role="cell"><b>Laterales con cierre</b> que las cubren</span></div>
-      <div class="fc-r" role="row"><span role="rowheader">Atención</span><span role="cell">Una tienda grande</span><span role="cell">Hablás por WhatsApp con <b>quien la hace</b></span></div>
-      <div class="fc-r" role="row"><span role="rowheader">Origen</span><span role="cell">Importada</span><span role="cell"><b>Industria argentina</b> 🇦🇷</span></div>
-      <div class="fc-r" role="row"><span role="rowheader">Garantía</span><span role="cell">Según el vendedor</span><span role="cell"><b>De fábrica</b>: la reparamos o te mandamos una nueva</span></div>
-    </div>
-  </div>
-</section>
 
 <section class="tela viejo">
   <div class="wrap">
