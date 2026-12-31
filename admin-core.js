@@ -403,6 +403,7 @@ function vPromo(d){
   else est='<div class="note ok"><b>Se está viendo ahora en la web</b>'+(ha?' hasta el '+ff(ha)+' inclusive':'')+'.</div>';
   return '<div class="ph"><div><h2>Promo en la web</h2><p class="sub">Una franja arriba de la web y un recuadro bajo el precio, entre las fechas que elijas. Si cargás <b>precios promo</b>, la web los cobra entre esas fechas y muestra el de siempre tachado; el día después de la fecha de fin vuelve sola a los precios de siempre.</p></div></div>'+est
     +'<form id="cfg">'+cfgGrupo(CFG_PROMO)+'</form><button class="btn main big" data-a="guardarCfg" style="margin:14px 0 20px">Guardar promo</button>'
+    +((!ha||h0<=ha)&&(String(c.promo_texto||"").trim()||ha)?'<div class="block"><h3>Quitar la promo</h3><p class="muted small" style="margin:-4px 0 10px">Por si hubo un error o querés cortarla antes. Se van el cartel y los precios rebajados, y la web vuelve a los precios de siempre. El texto y los precios promo quedan guardados: para volver a prenderla, poné otra fecha en “Hasta” y guardá.</p><button class="btn ghost" data-a="promoQuitar" style="color:var(--bad)">Quitar promo ahora</button></div>':'')
     +'<p class="muted small">El código de descuento se crea aparte en <button class="linkb" data-go="codigos">Códigos de descuento</button>.</p>';
 }
 vista("promo","Ventas","Promo en la web",vPromo);
@@ -498,6 +499,11 @@ document.addEventListener("click",function(e){
   else if(a==="sisBuscar"){ sisBuscar(t); }
   else if(a==="sisActualizar"){ sisActualizar(t); }
   else if(a==="probarMeta"){ t.disabled=true; api("probarMeta").then(function(r){ toast("Listo: fijate en Probar eventos de Meta (código "+r.codigo+"). Tiene que aparecer una Compra de $1.",7000); cargar(); }).catch(function(e){ toast(e.message,8000); t.disabled=false; }); }
+  else if(a==="promoQuitar"){   // "Hasta" = ayer: así se van juntos el cartel y los precios rebajados (31/12/2026, pedido del dueño)
+    if(!confirm("¿Quitar la promo de la web ahora?\n\nLa web vuelve a los precios de siempre.")) return;
+    var ay=new Date(); ay.setDate(ay.getDate()-1);
+    accion("guardarConfig",{valores:{promo_hasta:ay.getFullYear()+"-"+String(ay.getMonth()+1).padStart(2,"0")+"-"+String(ay.getDate()).padStart(2,"0")}},"Promo quitada: la web vuelve a los precios de siempre",t);
+  }
   else if(a==="guardarCfg"){ var vals={}; new FormData($("#cfg")).forEach(function(v,k){vals[k]=v;});
     if(vals.whatsapp!=null&&String(vals.whatsapp).trim()){ var w=waNorm(vals.whatsapp); if(!/^549\d{10}$/.test(w)){ toast("Revisá el WhatsApp: tiene que tener característica y número, por ejemplo 2664669910.",6000); return; } vals.whatsapp=w; }
     accion("guardarConfig",{valores:vals},"Configuración guardada",t); }

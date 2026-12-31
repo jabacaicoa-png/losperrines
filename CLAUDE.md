@@ -104,6 +104,8 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 3. Foto y opinión del cliente del 22/12 cuando le llegue la funda; costo real de 3 cuotas en Mercado Pago.
 4. Ofrecido, sin decidir: que panel y mail digan débito / crédito y cuotas; chat de atención en la web (enero, si suben las visitas).
 - **Comparación "¿Canasto o funda común?" (28/12, aprobada y publicada):** `#canasto` (`.cvs`) subió a justo después de la ficha, con 2 dibujos 3D (`img/comp-*.jpg`) y tabla ✓/✕; no decir "importada" ni "tienda grande". Base para medir si sirvió (28 días al 28/12): 320 visitas, 302 vieron la funda, 10 carritos, 8 empezaron, 1 compra.
+- **Promo en enero (31/12):** sigue a los mismos precios como "PROMO VACACIONES" hasta 31/01/2027 (él cambia texto y "Hasta" en el panel, sin tocar "Desde"); al confirmarse, extender `sale_price_effective_date` en el feed de Merchant. En febrero, si sigue el precio, dejar de tachar.
+- **Panel 31/12 · 1:** Promo en la web → botón **"Quitar promo ahora"** (`promoQuitar`: pone "Hasta" = ayer).
 - **Panel 26/12 · 1:** Recuperar ventas en el celular se ve como fichas (`.rct`) y con fechas cortas (`fechaCorta()`).
 - **Seguimiento de Andreani automático (visto el 26/12): no se conecta.** La página no trae el estado: lo pide con una consulta cifrada. La vía es la conexión oficial (~200 envíos/mes). Ofrecido, sin respuesta: listar los envíos en camino con su link en el mail de las 20 h. `consulta_entrega_dias` queda en 8.
 - **Instagram:** plan de 4 reels con él hablando (27/12 agua, 30/12 promo, 2/1 vacaciones, 6/1 canasto vs funda común); los suyos falta que los grabe. Los reels alcanzan ~130 personas y las placas ~23.
