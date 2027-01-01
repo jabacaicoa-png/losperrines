@@ -13,7 +13,7 @@ assert.equal(r.estado.pendiente,43); assert.equal(r.estado.hoy,30,'cuota 40 - 10
 const linkBaja=env.ctx.linkBaja('pepe@x.com'); const t=linkBaja.match(/t=([^&]+)/)[1]; env.ctx.darDeBaja('pepe@x.com',decodeURIComponent(t));
 const mail={asunto:'🐶 Hola',texto:'Te quería contar de {nombre} y mi proyecto.',regalo:'🎁 $3.000 extra\nRespondé QUIERO',firma:'¡Gracias!',extraEnvio:'en San Luis en mano'};
 const m0=env.mails.length; P(Object.assign({accion:'difusionPrueba'},mail)); assert.equal(env.mails[m0].to,'yo@lp.com'); assert(/\[Prueba\]/.test(env.mails[m0].subject));
-const h=env.mails[m0].htmlBody; assert(/3 cuotas sin interés de/.test(h)&&/\$31\.667/.test(h)&&/\$85\.500/.test(h),'precios de la web'); assert(/10% OFF/.test(h)); assert(/darte de baja/.test(h)); assert(/img\/mail-perro\.jpg/.test(h));
+const h=env.mails[m0].htmlBody; assert(/3 cuotas sin interés de/.test(h)&&/\$31\.667/.test(h)&&/\$85\.500/.test(h),'precios de la web'); assert(!/% ?off/i.test(h),'sin % por transferencia'); assert(/darte de baja/.test(h)); assert(/img\/mail-perro\.jpg/.test(h));
 const m1=env.mails.length; r=P(Object.assign({accion:'difusionEnviar',cantidad:100},mail));
 assert.equal(r.enviados,30,'no pasa el cupo del día'); const env1=env.mails.slice(m1);
 assert(env1.some(m=>m.to==='ana@gmail.com'&&/Hola <b>Ana<\/b>/.test(m.htmlBody)),'con el nombre');

@@ -59,6 +59,7 @@ node dev/test-mayorista.js   # Formulario de venta por mayor
 node dev/test-difusion.js    # Mail a tus contactos (tandas, bajas, nombre)
 node dev/test-cupones.js     # Códigos (% o $ por funda) y vendedores: aviso, comisión fija, pagos, recordatorio
 node dev/test-prospectos.js  # Prospectos de venta por mayor (estados, pegar varios sin repetir)
+node dev/test-recordatorio.js # Mail de carrito sin terminar (precio en $, sin %)
 node dev/test-orden-fotos.js # Ordenar todas las fotos de una vez (ordenMediaLista)
 node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tienda de ejemplo (sin recetas)
 ```
@@ -104,7 +105,7 @@ node dev/gas-emu.js Codigo.gs 8787 dev/seed-store.js   # backend emulado con tie
 3. Foto y opinión del cliente del 22/12 cuando le llegue la funda; costo real de 3 cuotas en Mercado Pago.
 4. Ofrecido, sin decidir: que panel y mail digan débito / crédito y cuotas; chat de atención en la web (enero, si suben las visitas).
 - **Comparación "¿Canasto o funda común?" (28/12, aprobada y publicada):** `#canasto` (`.cvs`) subió a justo después de la ficha, con 2 dibujos 3D (`img/comp-*.jpg`) y tabla ✓/✕; no decir "importada" ni "tienda grande". Base para medir si sirvió (28 días al 28/12): 320 visitas, 302 vieron la funda, 10 carritos, 8 empezaron, 1 compra.
-- **Sin % en la web (01/01, pedido del dueño):** se sacó "X% off por transferencia" de la franja verde y de "¿Cómo pago?"; no volver a ponerlo. Siguen con % el mail automático de carrito y el mail a contactos (`Codigo.gs`): ofrecido.
+- **Sin % en la web (01/01, pedido del dueño):** se sacó "X% off por transferencia" de la franja verde y de "¿Cómo pago?"; no volver a ponerlo. También fuera del mail automático de carrito (`textoPrecioCarrito`: precio en $ con la promo vigente) y del mail a contactos: **sistema 01/01/2027 · 1, falta que toque Actualizar**.
 - **Promo en enero (cargada y verificada el 31/12):** mismos precios, "PROMO DE VACACIONES" hasta 31/01/2027 (Desde 14/12); feed de Merchant extendido hasta esa fecha. En febrero, si sigue el precio, dejar de tachar. Código SANLUIS ($10.000) se suma a la promo: sugerido bajarlo a $4.900. `stock_minimo` en -1 (no quiere el mail de stock bajo).
 - **Marketplace (31/12):** 6 fotos nuevas estilo oscuro con precio grande ($65.000, "Entrega en el día en San Luis"), **sin mencionar envío**.
 - **Panel 31/12 · 1:** Promo en la web → botón **"Quitar promo ahora"** (`promoQuitar`: pone "Hasta" = ayer).

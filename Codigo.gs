@@ -101,7 +101,7 @@ var CONFIG_DEF = [
   ['ga_property_id','','Número de la propiedad de Google Analytics (solo números, no el G-...), para el Tablero.'],
   ['meta_test_code','','Código de "Probar eventos" de Meta (ej. TEST12345). Solo mientras probás; después dejalo vacío.']
 ];
-var SISTEMA_VERSION = '18/12/2026 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
+var SISTEMA_VERSION = '01/01/2027 · 1';   // subila en cada cambio de este archivo: el panel la compara con la de GitHub
 var REPO_GH = 'jabacaicoa-png/losperrines';   // de acá se baja la versión nueva (repositorio público, rama main)
 var VENDIDO = ['pagado','exportado','despachado','entregado'];
 var RESERVA = ['reserva','pendiente_mp'];
@@ -1970,6 +1970,17 @@ function linkCarrito(itemsJson, extra) {
   var q = its.map(function (i) { return i.producto + ':' + i.cantidad; }).join(',');
   return (c.url_web || '').replace(/\/$/, '') + '/?carrito=' + encodeURIComponent(q) + (extra || '');
 }
+/* Lo que sale el carrito hoy, en pesos y con la promo vigente (01/01/2027, pedido del dueño: sin "% off", que suena a poco). */
+function textoPrecioCarrito(itemsJson, c) {
+  var its = [], tr = 0, tj = 0, n = Math.max(1, num(c.cuotas_max) || 1), ps = productos(c);
+  try { its = JSON.parse(itemsJson || '[]'); } catch (e) {}
+  (Array.isArray(its) ? its : []).forEach(function (i) {
+    var p = ps.filter(function (x) { return x.id === i.producto; })[0], q = num(i.cantidad);
+    if (p && q > 0) { tr += p.transferencia * q; tj += p.tarjeta * q; }
+  });
+  if (!tr || !tj) return '<p>Recordá: envío gratis a todo el país y hasta ' + n + ' cuotas sin interés.</p>';
+  return '<p>Te queda en <b>' + plata(tr) + ' por transferencia</b>' + (n > 1 ? ', o ' + n + ' cuotas sin interés de <b>' + plata(tj / n) + '</b>' : ', o ' + plata(tj) + ' con tarjeta') + '. Con envío gratis a todo el país.</p>';
+}
 function enviarRecordatorios() {
   var c = cfg(), t = ahora().getTime(), H1 = 3600000;
   hojaOk(H.carritos);
@@ -1995,9 +2006,9 @@ function enviarRecordatorios() {
   filas(H.carritos).forEach(function (x) {
     if (x.estado !== 'abierto' || x.recordatorio || dadoDeBaja(x.email)) return;
     if (t - new Date(x.actualizado).getTime() < 3 * H1) return;
-    enviar(x.email, 'Te quedó una funda en el carrito 🐾', plantilla('¿Seguimos, ' + esc(x.nombre || '') + '?',
+    enviar(x.email, 'Te quedó una funda en el carrito 🐾', plantilla(x.nombre ? '¿Seguimos, ' + esc(x.nombre) + '?' : '¿Seguimos?',
       '<p>Empezaste tu compra en Los Perrines y no llegaste a terminarla. Tu carrito te está esperando:</p>' + boton(linkCarrito(x.items), 'Volver a mi carrito') +
-      '<p>Recordá: envío gratis a todo el país y hasta ' + (num(c.cuotas_max) || 3) + ' cuotas sin interés' + (num(c.precio_tarjeta) > num(c.precio_transferencia) ? ', o ' + Math.round((1 - num(c.precio_transferencia) / num(c.precio_tarjeta)) * 100) + '% off pagando por transferencia' : '') + '.</p>' + pieBaja(x.email), c), c);
+      textoPrecioCarrito(x.items, c) + pieBaja(x.email), c), c);
     setear(H.carritos, x._fila, {recordatorio: fmtFecha(ahora())});
   });
 }
@@ -2122,7 +2133,7 @@ function mailDifusion(d, x, c) {
     return '<td style="padding:14px;vertical-align:top;width:' + Math.floor(100 / prods.length) + '%' + (i < prods.length - 1 ? ';border-right:1px solid #D9DCCF' : '') + '">' +
       '<div style="font-size:12px;letter-spacing:1px;color:#5E6656;font-weight:bold">' + esc(String(p.nombre).toUpperCase()) + '</div>' +
       (n > 1 ? '<div style="font-size:14px;color:#5E6656;margin-top:4px">' + n + ' cuotas sin interés de</div><div style="font-size:24px;font-weight:bold">' + plata(Math.round(p.tarjeta / n)) + '</div>' : '<div style="font-size:24px;font-weight:bold">' + plata(p.tarjeta) + '</div>') +
-      (p.transferencia < p.tarjeta ? '<div style="font-size:14px;margin-top:2px">o <b style="color:#2F7A3E;font-size:18px">' + plata(p.transferencia) + '</b> por transferencia <b style="color:#2F7A3E;font-size:12px">' + Math.round((1 - p.transferencia / p.tarjeta) * 100) + '% OFF</b></div>' : '') + '</td>';
+      (p.transferencia < p.tarjeta ? '<div style="font-size:14px;margin-top:2px">o <b style="color:#2F7A3E;font-size:18px">' + plata(p.transferencia) + '</b> por transferencia</div>' : '') + '</td>';
   }).join('');
   return '<div style="background:#F2F3EC;padding:16px 8px;font-family:Arial,Helvetica,sans-serif;color:#1E2418">' +
     '<div style="max-width:560px;margin:0 auto;background:#fff">' +
